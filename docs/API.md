@@ -509,7 +509,7 @@ confirm_name은 삭제 미리보기에서 확인한 현재 이름이다. 화면�
 | --- | --- | --- |
 | GET `search_users.php` | `q`: 사용자명 검색어 | 공개 `users` 목록, 이메일 제외 |
 | POST `create_dm.php` | JSON `user_id` | `conversation`: 본인과 대상의 고유 대화, 기존 대화 재사용 |
-| GET `list_dms.php` | 없음 | 본인의 `conversations` 목록, `unread`와 가장 최근 미확인 메시지 ID `unread_message_id` 포함 |
+| GET `list_dms.php` | 없음 | 본인의 `conversations` 목록을 최신 메시지 순으로 반환. `unread`, `unread_message_id`, `last_message`(최대 120자 `content`와 UTC `created_at`, 빈 대화는 `null`) 포함 |
 | POST `mark_dm_read.php` | JSON `conversation_id`, `message_id` | 해당 참여자의 읽은 위치를 전진시키고 `last_read_message_id` 반환 |
 | POST `send_dm.php` | JSON `conversation_id`, `content` | 저장된 `message` |
 | GET `get_dm_messages.php` | `conversation_id`, 선택 `limit`, `before_id` 또는 `after_id`, `include_attachments=1` | `messages`와 `pagination` |

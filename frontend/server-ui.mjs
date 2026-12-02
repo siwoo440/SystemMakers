@@ -33,7 +33,7 @@ export function mountServerUI({ manager, byId, onReload, onSelect, onError, isRe
                 const serverButton = document.createElement("button"); // 키보드 접근 버튼
                 serverButton.type = "button"; // 기본 제출 방지
                 serverButton.className = "server-choice"; // 서버 선택 스타일
-                serverButton.textContent = Array.from(serverEntry.name).slice(0, 2).join(""); // 짧은 공간 이름
+                serverButton.textContent = serverEntry.name; // 서버 전체 이름 표시
                 serverButton.title = serverEntry.name; // 전체 이름 안내
                 serverButton.setAttribute("aria-label", serverEntry.name + " 서버 선택"); // 의미 있는 탐색 이름
                 serverButton.setAttribute("aria-pressed", String(serverEntry.id === manager.selected)); // 현재 서버 상태

@@ -25,6 +25,7 @@ let authMode = "login"; // 인증 화면 유형
 let currentUser = null; // 서버에서 확인한 사용자
 let csrfToken = null; // 메모리의 최신 보호 토큰
 let openSidebar = null; // 좁은 화면에서 펼친 목록
+let peopleListOpen = false; // 가운데 개인 채팅 목록 표시 여부
 let lastAuthTrigger = null; // 인증 이전 포커스
 let authBusy = false; // 인증 요청 진행 상태
 let authInitializing = true; // 최초 세션 확인 상태
@@ -301,6 +302,12 @@ function updateComposer() // 인증과 초안에 따른 입력 상태 갱신
     const composerAvailable = Boolean(currentUser && channel && !channel.feed?.blocked && csrfToken && !authBusy && !authInitializing && !channelLoading && !channelError); // 실제 전송 준비 상태
     messageInput.disabled = !composerAvailable; // 게스트와 미확인 채널 입력 차단
     byId("channel-file").disabled = !composerAvailable || Boolean(sendRequest) || Boolean(directUI?.isBusy()); // 권한 없는 파일 선택 차단
+    byId("image-attach-button").disabled = byId("channel-file").disabled; // 이미지 선택에 같은 권한과 잠금 적용
+    byId("emoji-button").disabled = !composerAvailable || Boolean(sendRequest); // 전송 준비 전 이모티콘 선택 제한
+    if (byId("emoji-button").disabled) // 읽기 전용 화면이나 전송 중
+    {
+        setEmojiPicker(false); // 사용할 수 없는 선택 메뉴 접기
+    }
     byId("channel-upload").disabled = byId("channel-file").disabled || !byId("channel-file").files?.length; // 파일 미선택과 중복 전송 차단
     byId("channel-file-clear").disabled = byId("channel-upload").disabled; // 선택과 전송 상태에 따른 취소 제한
     byId("channel-file-clear").hidden = !byId("channel-file").files?.length; // 파일 선택 시에만 취소 표시
@@ -326,8 +333,9 @@ function renderChannels() // 실제 소속 채널 목록 생성
         channelButton.dataset.channel = channelId; // 문자열 식별자 보관
         channelButton.textContent = `# ${channel.title}`; // 서버 묶음 안의 채널 이름
         channelButton.title = `${channel.serverName} / ${channel.title}`; // 전체 채널 이름 안내
-        channelButton.setAttribute("aria-pressed", String(channelId === activeChannel && !directUI?.isActive())); // 현재 채널 선택 상태
-        channelButton.classList.toggle("active", channelId === activeChannel && !directUI?.isActive()); // 현재 채널 강조
+        const selected = channelId === activeChannel && !peopleListOpen && !directUI?.isActive(); // 현재 가운데에 표시하는 채널 여부
+        channelButton.setAttribute("aria-pressed", String(selected)); // 현재 채널 선택 상태
+        channelButton.classList.toggle("active", selected); // 현재 채널 강조
         channelButton.addEventListener("click", () => selectChannel(channelId)); // 확인한 식별자로만 채널 선택
         return channelButton; // 완성한 탐색 버튼
     });
@@ -362,9 +370,12 @@ function selectChannel(channelId) // 실제 소속 채널 전환
         byId("channel-file").value = ""; // 이전 대상의 선택 파일 제거
         byId("channel-file-status").textContent = ATTACHMENT_LIMIT_TEXT; // 이전 파일 결과 제거
     }
+    const wasPeopleListOpen = peopleListOpen; // 목록에서 되돌아오는지 확인
+    setEmojiPicker(false); // 다음 채널에 이전 선택 메뉴를 남기지 않음
+    setPeopleList(false); // 채널 선택 시 가운데 목록 닫기
     directUI?.close(); // 개인 조회 중단과 채널 화면 복귀
     pauseMessageFeeds(); // 이전 채널 요청 취소와 늦은 응답 무효화
-    if (channels[activeChannel]) // 이전 선택 존재 여부
+    if (!wasPeopleListOpen && channels[activeChannel]) // 보이는 이전 채널의 위치만 저장
     {
         channels[activeChannel].scroll = messageScroll.scrollTop; // 이전 읽는 위치 보관
         channels[activeChannel].draft = messageInput.value; // 이동 직전 초안 보관
@@ -512,7 +523,7 @@ async function loadChannels() // 로그인 사용자의 실제 소속 채널 조
         const preferredChannelId = serverManager.channel || activeChannel; // 새로고침 전 또는 현재 선택
         const selectedChannelId = candidateChannels.some((channelEntry) => channelEntry.id === preferredChannelId) ? preferredChannelId : candidateChannels[0]?.id || null; // 유효한 선택 또는 첫 채널
         activeChannel = null; // 이전 선택의 초안 덮어쓰기 방지
-        if (selectedChannelId && directUI?.isActive()) // 개인 화면을 유지할 목록 갱신
+        if (selectedChannelId && (directUI?.isActive() || peopleListOpen)) // 개인 화면을 유지할 목록 갱신
         {
             activeChannel = selectedChannelId; // 채널 복귀를 위한 선택 보관
             renderChannels(); // 개인 화면의 채널 강조 제거
@@ -726,6 +737,7 @@ function setSidebar(panel) // 좁은 화면에서 선택한 목록 열기 또는
         return; // 불필요한 포커스 이동 방지
     }
     const previousPanel = openSidebar; // 닫을 목록과 포커스 복원 대상
+    byId("server-settings-wrap").open = false; // 사이드바 이동 전 설정 메뉴 접기
     previousPanel?.classList.remove("open"); // 이전 목록 접기
     openSidebar = panel; // 현재 열린 목록 갱신
     panel?.classList.add("open"); // 선택한 목록 펼치기
@@ -736,6 +748,7 @@ function setSidebar(panel) // 좁은 화면에서 선택한 목록 열기 또는
     }
     byId("channel-conversation").inert = Boolean(panel); // 펼친 목록 뒤 채널 입력 차단
     byId("direct-conversation").inert = Boolean(panel); // 펼친 목록 뒤 개인 대화 입력 차단
+    byId("people-chat-list-view").inert = Boolean(panel); // 펼친 목록 뒤 검색과 선택 차단
     byId("navigation-panel").inert = panel?.id === "friend-panel"; // 친구 목록 뒤 서버 선택 차단
     if (panel) // 목록 열기
     {
@@ -746,6 +759,18 @@ function setSidebar(panel) // 좁은 화면에서 선택한 목록 열기 또는
         const trigger = document.querySelector(`.conversation:not([hidden]) .sidebar-toggle[aria-controls="${previousPanel.id}"]`); // 현재 대화의 열기 버튼
         trigger?.focus(); // 목록을 열었던 동작으로 복귀
     }
+}
+function setPeopleList(show) // 가운데 개인 채팅 목록 전환
+{
+    peopleListOpen = show; // 선택한 메인 화면 상태
+    byId("people-chat-list-view").hidden = !show; // 개인 채팅 목록 표시 여부
+    byId("channel-conversation").hidden = show; // 목록과 채널 화면 교체
+    directUI?.showNavigation(show); // 사람 목록 버튼의 선택 표시
+}
+function setEmojiPicker(show) // 채널 입력의 이모티콘 메뉴 상태
+{
+    byId("emoji-options").hidden = !show; // 펼쳐진 선택지만 표시
+    byId("emoji-button").setAttribute("aria-expanded", String(show)); // 보조 기술로 열림 상태 전달
 }
 function authLinkMode() // 주소로 지정한 인증 화면
 {
@@ -1027,6 +1052,7 @@ function clearSessionView(preserveDrafts = false) // 종료된 계정 자료 정
     serverManager.reset(); // 서버·영구 선택·진행 결과 수명 제거
     savedDrafts = preserveDrafts && currentUser ? { userId: currentUser.id, values: Object.fromEntries(Object.entries(channels).map(([channelId, channel]) => [channelId, channel.draft])) } : null; // 같은 계정 재로그인용 초안
     currentUser = null; // 이전 사용자 제거
+    setPeopleList(false); // 이전 계정의 목록 화면 닫기
     directUI?.clear(); // 이전 개인 대화와 조회 수명 제거
     friendsUI?.clear(); // 이전 친구와 요청 목록 제거
     csrfToken = null; // 이전 보호 정보 제거
@@ -1259,7 +1285,7 @@ async function logout() // 실제 로그인 세션 종료
     else if (currentUser) // 로그아웃 실패로 기존 세션이 유지된 경우
     {
         directUI?.resume(); // 계정의 개인 대화 목록 확인 복구
-        if (!directUI?.isActive() && channels[activeChannel]) // 기존 채널 화면
+        if (!peopleListOpen && !directUI?.isActive() && channels[activeChannel]) // 보이는 기존 채널 화면
         {
             channels[activeChannel].feed.activate(); // 실제 남아 있는 계정의 조회 복구
         }
@@ -1332,7 +1358,7 @@ async function serverFailure(operationError, generation = authGeneration, userId
 }
 async function selectServerConversation() // 서버 선택과 초대 참여
 {
-    directUI?.showNavigation(false); // 선택한 서버의 채널 탐색 목록 표시
+    setPeopleList(false); // 서버 선택 시 가운데 목록 닫기
     directUI?.close(); // 개인 대화 종료와 초안 보존
     await loadChannels(); // 선택 서버와 채널 자동 조회
 }
@@ -1342,12 +1368,13 @@ channelUI = mountChannelUI({ manager: serverManager, byId, getChannel: () => act
 profileUI = mountProfileUI({ manager: serverManager, byId, getUser: () => currentUser, onUser: applyProfile, onError: serverFailure, isReady: () => Boolean(currentUser && csrfToken && !authBusy && !authInitializing && !sendRequest) }); // 기존 인증·요청 수명으로 본인 프로필 연결
 directUI = mountDirectUI({ byId, request: requestEndpoint, getUser: () => currentUser, isReady: () => Boolean(currentUser && csrfToken && !authBusy && !authInitializing && !sendRequest), onError: serverFailure, createMessage, onBusyChange: updateComposer, onOpen: () => // 기존 채널과 개인 화면 분리
 {
-    if (channels[activeChannel]) // 현재 채널의 초안 존재
+    if (!peopleListOpen && channels[activeChannel]) // 화면에 보이는 채널의 초안과 위치만 저장
     {
         channels[activeChannel].draft = messageInput.value; // 채널 초안 보존
         channels[activeChannel].scroll = messageScroll.scrollTop; // 채널 읽기 위치 보존
     }
     pauseMessageFeeds(); // 채널의 조회와 알림 중단
+    setPeopleList(false); // 대화를 열면서 가운데 목록 닫기
     byId("channel-conversation").hidden = true; // 채널 화면 숨김
     byId("direct-conversation").hidden = false; // 개인 화면 표시
     renderChannels(); // 채널 선택 강조 해제
@@ -1395,7 +1422,7 @@ window.addEventListener("pageshow", (uiEvent) => // 뒤로 가기 캐시에서 �
         return; // 일반 페이지 로딩의 중복 확인 차단
     }
     directUI?.resume(); // 계정의 개인 알림과 열려 있는 기록 복구
-    if (!directUI?.isActive() && channels[activeChannel]) // 기존 채널 화면 복구 여부
+    if (!peopleListOpen && !directUI?.isActive() && channels[activeChannel]) // 보이는 기존 채널의 복구 여부
     {
         channels[activeChannel].feed.activate(); // 남은 신규 기록 확인 재개
         startRealtime(activeChannel); // 현재 채널의 알림 연결 복구
@@ -1415,6 +1442,27 @@ byId("channel-file").addEventListener("change", () => // 파일 선택 상태 �
 {
     byId("channel-file-status").textContent = byId("channel-file").files[0]?.name || ATTACHMENT_LIMIT_TEXT; // 선택한 파일 이름 안내
     updateComposer(); // 파일 전송 가능 여부 갱신
+});
+document.querySelector('label[for="channel-file"]').addEventListener("click", () => byId("channel-file").removeAttribute("accept")); // 일반 파일의 형식 제한 초기화
+byId("channel-file").addEventListener("keydown", () => byId("channel-file").removeAttribute("accept")); // 키보드 일반 파일 선택 허용
+byId("image-attach-button").addEventListener("click", () => // 이미지 전용 선택 창 열기
+{
+    const fileInput = byId("channel-file"); // 동일한 파일 전송 입력
+    fileInput.accept = "image/png,image/jpeg,image/webp"; // 바로 볼 수 있는 이미지 형식 제안
+    fileInput.click(); // 기존 첨부 한도와 전송 절차 사용
+});
+byId("emoji-button").addEventListener("click", () => setEmojiPicker(byId("emoji-options").hidden)); // 이모티콘 선택 메뉴 전환
+byId("emoji-options").addEventListener("click", (uiEvent) => // 선택한 이모티콘을 현재 초안에 삽입
+{
+    const option = uiEvent.target.closest("button"); // 실제 이모티콘 선택 여부
+    if (!option || messageInput.disabled || byId("emoji-button").disabled) // 미확인 또는 작성 불가 상태
+    {
+        return; // 초안 변경 차단
+    }
+    messageInput.setRangeText(option.textContent, messageInput.selectionStart, messageInput.selectionEnd, "end"); // 커서 위치에 문자 삽입
+    messageInput.focus(); // 작성 커서로 복귀
+    setEmojiPicker(false); // 선택 메뉴 접기
+    updateComposer(); // 남은 글자 수와 전송 가능 여부 갱신
 });
 byId("channel-upload").addEventListener("click", sendChannelFile); // 사용자 명시적 파일 전송
 byId("channel-file-clear").addEventListener("click", clearChannelFile); // 선택 파일 취소
@@ -1442,17 +1490,37 @@ messageScroll.addEventListener("scroll", () => // 사용자의 대화 읽기 위
 byId("new-messages").addEventListener("click", scrollToBottom); // 새 메시지로 직접 이동
 byId("direct-rail").addEventListener("click", () => // 레일의 개인 대화 목록 열기
 {
-    directUI.showNavigation(!directUI.isNavigationOpen()); // 열린 패널 안에서 채널과 개인 대화 목록 전환
+    if (peopleListOpen) // 열린 목록에서 이전 채널로 돌아가기
+    {
+        if (channels[activeChannel]) // 다시 표시할 채널 여부
+        {
+            selectChannel(activeChannel); // 채널 초안과 기록 위치 복구
+        }
+        else // 선택할 채널이 없는 화면
+        {
+            setPeopleList(false); // 기본 대화 화면 복귀
+            renderEmptyConversation(); // 현재 계정의 안내 표시
+            setSidebar(null); // 열린 모바일 서버 목록 닫기
+        }
+        return; // 목록 열기 처리 생략
+    }
+    if (!directUI.isActive() && channels[activeChannel]) // 보이는 채널의 읽기 위치와 초안
+    {
+        channels[activeChannel].scroll = messageScroll.scrollTop; // 읽던 위치 기록
+        channels[activeChannel].draft = messageInput.value; // 이전 채널 초안 기록
+    }
+    directUI.close(); // 개인 대화의 초안 저장과 조회 중단
+    pauseMessageFeeds(); // 숨긴 채널의 실시간과 조회 중단
+    setPeopleList(true); // 가운데에 참여한 개인 채팅 목록 표시
+    renderChannels(); // 가운데 화면의 채널 선택 강조 제거
+    setSidebar(null); // 모바일 서버 목록 닫기
+    byId("people-list-title").focus(); // 개인 채팅 목록 시작 위치
 });
 for (const button of document.querySelectorAll(".sidebar-toggle")) // 두 대화 화면의 목록 버튼 연결
 {
     button.addEventListener("click", () => // 버튼이 가리키는 목록 열기
     {
         const panel = byId(button.getAttribute("aria-controls")); // 버튼이 제어하는 패널
-        if (panel === byId("navigation-panel") && panel !== openSidebar) // 서버 목록의 새 열기 여부
-        {
-            directUI.showNavigation(false); // 왼쪽 메뉴의 서버 목록부터 표시
-        }
         setSidebar(panel === openSidebar ? null : panel); // 선택한 패널만 열거나 닫기
     });
 }
@@ -1461,6 +1529,21 @@ mobileQuery.addEventListener("change", () => setSidebar(null)); // 채널 목록
 compactQuery.addEventListener("change", () => setSidebar(null)); // 친구 목록 배치 변경 시 정리
 document.addEventListener("keydown", (uiEvent) => // 모바일 목록 키보드 제어
 {
+    const serverSettings = byId("server-settings-wrap"); // 서버 설정의 펼침 상태
+    if (uiEvent.key === "Escape" && !byId("emoji-options").hidden && !byId("channel-conversation").hidden) // 채널 이모티콘 선택 닫기
+    {
+        uiEvent.preventDefault(); // 열린 선택 메뉴에 Esc 적용
+        setEmojiPicker(false); // 이모티콘 메뉴 접기
+        byId("emoji-button").focus(); // 선택 메뉴 열기 버튼 복귀
+        return; // 다른 목록 닫기 처리 생략
+    }
+    if (uiEvent.key === "Escape" && serverSettings.open && !document.querySelector("dialog[open]")) // 설정 메뉴 우선 닫기
+    {
+        uiEvent.preventDefault(); // 바깥 패널의 닫기 방지
+        serverSettings.open = false; // 서버 설정 접기
+        byId("server-settings-trigger").focus(); // 설정 버튼으로 복귀
+        return; // 모바일 패널 유지
+    }
     if (!openSidebar || document.querySelector("dialog[open]")) // 열린 대화상자의 키보드 조작 우선
     {
         return; // 다른 화면 키보드 처리 유지
@@ -1472,7 +1555,7 @@ document.addEventListener("keydown", (uiEvent) => // 모바일 목록 키보드 
     }
     if (uiEvent.key === "Tab") // 목록 포커스 순환 여부
     {
-        const focusableButtons = [...openSidebar.querySelectorAll("button:enabled, input:enabled, [tabindex='0']")].filter((element) => element.getClientRects().length > 0); // 펼친 목록의 보이는 조작 요소
+        const focusableButtons = [...openSidebar.querySelectorAll("button:enabled, input:enabled, summary, [tabindex='0']")].filter((element) => element.getClientRects().length > 0); // 펼친 목록의 보이는 조작 요소
         const focusIndex = focusableButtons.indexOf(document.activeElement); // 현재 목록 포커스 위치
         if (focusableButtons.length === 0) // 초기 조회 중 사용할 버튼 없는 상태
         {
@@ -1485,6 +1568,18 @@ document.addEventListener("keydown", (uiEvent) => // 모바일 목록 키보드 
             uiEvent.preventDefault(); // 목록 바깥 포커스 이동 방지
             focusableButtons[uiEvent.shiftKey ? focusableButtons.length - 1 : 0].focus(); // 목록 안 첫쪽 또는 끝쪽 이동
         }
+    }
+});
+document.addEventListener("click", (uiEvent) => // 설정 메뉴 바깥 클릭 처리
+{
+    if (!byId("emoji-options").hidden && !uiEvent.target.closest(".emoji-tools")) // 이모티콘 메뉴 밖 클릭
+    {
+        setEmojiPicker(false); // 선택 메뉴 접기
+    }
+    const serverSettings = byId("server-settings-wrap"); // 현재 서버 설정 영역
+    if (serverSettings.open && (!serverSettings.contains(uiEvent.target) || uiEvent.target.closest(".server-menu-item"))) // 바깥이나 완료한 메뉴 선택
+    {
+        serverSettings.open = false; // 클릭 뒤 메뉴 접기
     }
 });
 window.addEventListener("hashchange", () => // 인증과 초대 바로가기 변경

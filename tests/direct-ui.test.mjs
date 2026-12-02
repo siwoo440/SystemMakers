@@ -30,6 +30,28 @@ function setup(request, timers = { set: () => 1, clear: () => undefined }, listT
     return { byId, ui, setUser: (value) => user = value }; // 관찰 경계
 }
 const emptyPage = { messages: [], pagination: { mode: "initial", has_more: false, next_before_id: null, next_after_id: "0" } }; // 빈 최초 기록 응답
+test("개인 채팅 목록에서 확인된 이름과 최신 요약으로 필터링", async () => // 최근 채팅 화면의 검색과 원문 표시
+{
+    const list = [ // 실제 목록 형태의 응답 자료
+        { id: "10", other_user: { id: "2", username: "bob" }, last_message: { content: "회의 자료를 확인해 주세요", created_at: "2026-12-02T00:00:00Z" } }, // 최신 기록이 있는 대화
+        { id: "11", other_user: { id: "3", username: "carol" }, last_message: null } // 메시지 없는 대화
+    ]; // 검색 대상 목록 끝
+    const harness = setup(async () => ({ conversations: list })); // 확인된 개인 대화 응답
+    harness.ui.render(); // 로그인 사용자의 목록 준비
+    await new Promise((resolve) => setImmediate(resolve)); // 초기 목록 반영 대기
+    const rows = harness.byId("direct-list").children; // 한 번 생성한 대화 버튼
+    assert.equal(rows[0].children[1].children[1].textContent, list[0].last_message.content); // 저장한 메시지 원문을 요약으로 표시
+    const filter = harness.byId("people-list-search"); // 페이지의 대화 필터
+    filter.value = "회의"; // 최근 메시지로 검색
+    filter.fire("input"); // 목록만 즉시 갱신
+    assert.deepEqual(rows.map((row) => row.hidden), [false, true]); // 본문과 일치하는 대화만 표시
+    filter.value = "CAROL"; // 대소문자를 섞은 상대 이름 검색
+    filter.fire("input"); // 실제 필터 적용
+    assert.deepEqual(rows.map((row) => row.hidden), [true, false]); // 이름으로도 필터링
+    assert.equal(harness.byId("direct-list").children, rows); // 검색 중 기존 버튼 유지
+    harness.ui.clear(); // 계정 자료 정리
+    assert.equal(filter.value, ""); // 로그아웃 후 이전 검색 내용 제거
+});
 test("채널 화면에서도 개인 대화 알림을 확인하고 표시한 메시지를 읽음 처리", async () => // 계정 단위 확인과 실제 대화 읽음 경계
 {
     let nextCheck; // 예약된 계정 목록 확인
@@ -60,9 +82,8 @@ test("채널 화면에서도 개인 대화 알림을 확인하고 표시한 메�
     assert.equal(harness.byId("channel-menu-unread").hidden, false); // 닫힌 서버 목록의 채널 상단 표시
     assert.equal(harness.byId("direct-menu-unread").hidden, false); // 닫힌 서버 목록의 개인 대화 상단 표시
     harness.ui.showNavigation(true); // 레일 아이콘으로 목록 표시
-    assert.equal(harness.byId("direct-navigation").hidden, false); // 인접한 개인 대화 목록
-    assert.equal(harness.byId("server-navigation").hidden, true); // 서버 목록에서 개인 목록으로 전환
-    assert.equal(harness.byId("direct-list").children[0].children[1].hidden, false); // 대화 행에 읽지 않음 표시
+    assert.equal(harness.byId("server-navigation").hidden, false); // 서버 선택과 채널 목록 유지
+    assert.equal(harness.byId("direct-list").children[0].children[2].children[1].hidden, false); // 대화 행의 시각 옆에 읽지 않음 표시
     assert.deepEqual(readCalls, []); // 목록을 보는 동안 읽음 유지
     globalThis.document.visibilityState = "hidden"; // 가려진 탭의 대화 기록
     await harness.byId("direct-list").children[0].fire("click"); // 해당 대화의 기록 표시

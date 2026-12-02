@@ -3,6 +3,7 @@ import { ATTACHMENT_LIMIT_TEXT, createAttachmentView, uploadAttachment } from ".
 const validId = (value) => typeof value === "string" && /^[1-9][0-9]{0,19}$/.test(value) && (value.length < 20 || value <= "18446744073709551615"); // 문자열 식별자 검사
 const validUser = (user) => user && validId(user.id) && typeof user.username === "string" && user.username.length > 0; // 공개 사용자 검사
 const validConversation = (conversation) => conversation && validId(conversation.id) && validUser(conversation.other_user); // 공개 대화 검사
+const validPreview = (preview) => preview == null || typeof preview.content === "string" && typeof preview.created_at === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(preview.created_at) && !Number.isNaN(Date.parse(preview.created_at)); // 목록 요약과 저장 시각 검사
 const compareId = (leftId, rightId) => leftId.length - rightId.length || (leftId > rightId ? 1 : leftId < rightId ? -1 : 0); // 큰 식별자의 문자열 비교
 export function mountDirectUI({ byId, request, getUser, isReady, onOpen, onError, createMessage, onBusyChange = () => undefined, startRealtime = () => null, setTimer, clearTimer, setListTimer = (callback, delay) => globalThis.setTimeout(callback, delay), clearListTimer = (timer) => globalThis.clearTimeout(timer) }) // 개인 대화 화면 연결
 {
@@ -14,7 +15,6 @@ export function mountDirectUI({ byId, request, getUser, isReady, onOpen, onError
     let listController = null; // 목록 취소 도구
     let listTimer = null; // 계정 단위 자동 갱신 예약
     let suspended = false; // 페이지 이탈과 로그아웃 경계
-    let navigationOpen = false; // 개인 대화 목록 표시 여부
     let conversations = []; // 확인된 대화 목록
     let selected = null; // 선택한 개인 대화
     let sending = null; // 전송 중복 방지
@@ -28,22 +28,17 @@ export function mountDirectUI({ byId, request, getUser, isReady, onOpen, onError
     const acknowledged = new Map(); // 읽음 처리가 끝난 대화별 기준
     const readRequests = new Map(); // 대화별 진행 중 읽음 요청
     let listButtons = new Map(); // 새로고침 간 같은 대화 버튼 재사용
+    const previewTime = new Intl.DateTimeFormat("ko-KR", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); // 개인 채팅 목록의 시각 형식
     const renderBubbles = createMessageList(byId("direct-messages"), createMessage); // 개인 대화별 말풍선 재사용
-    function showNavigation(show) // 인접한 탐색 패널 전환
+    function showNavigation(show) // 사람 목록 버튼 상태 갱신
     {
-        if (navigationOpen !== show) // 다른 탐색 목록으로 전환
-        {
-            byId("sidebar-scroll").scrollTop = 0; // 새 목록의 제목과 검색부터 표시
-        }
-        navigationOpen = show; // 현재 탐색 모드 보관
-        byId("channel-sidebar").setAttribute("aria-label", show ? "개인 대화 목록" : "채널 목록"); // 현재 패널의 접근 가능한 이름
-        byId("direct-navigation").hidden = !show; // 개인 대화 목록 표시 여부
-        byId("server-navigation").hidden = show; // 서버와 채널 목록 표시 여부
         byId("direct-rail").setAttribute("aria-pressed", String(show)); // 레일 선택 상태
     }
     function renderList() // 실제 대화 목록 표시
     {
         let hasUnread = false; // 레일 전체 읽지 않음 여부
+        let visibleCount = 0; // 검색에 맞는 대화 수
+        const filter = byId("people-list-search").value.trim().toLocaleLowerCase("ko-KR"); // 이름과 최근 메시지의 검색어
         const nextButtons = new Map(); // 현재 목록의 버튼 순서
         for (const conversation of conversations) // 상대방별 선택 버튼
         {
@@ -53,19 +48,42 @@ export function mountDirectUI({ byId, request, getUser, isReady, onOpen, onError
             {
                 const button = document.createElement("button"); // 키보드 접근 버튼
                 button.type = "button"; // 폼 제출 방지
-                button.className = "channel-button direct-choice"; // 기존 탐색과 배지 스타일
+                button.className = "people-chat-item direct-choice"; // 대화 요약 행의 모양
+                const avatar = document.createElement("span"); // 상대방의 이름 아이콘
+                avatar.className = "people-chat-avatar"; // 원형 이름 아이콘 스타일
+                avatar.setAttribute("aria-hidden", "true"); // 상대 이름 중복 낭독 방지
+                const body = document.createElement("span"); // 이름과 마지막 메시지 영역
+                body.className = "people-chat-body"; // 줄바꿈과 말줄임 배치
                 const name = document.createElement("span"); // 공개 사용자명 영역
+                name.className = "people-chat-name"; // 이름을 강조하는 스타일
+                const preview = document.createElement("span"); // 마지막 메시지 요약
+                preview.className = "people-chat-preview"; // 한 줄 요약 스타일
+                body.replaceChildren(name, preview); // 이름과 요약 조립
+                const metadata = document.createElement("span"); // 시간과 읽지 않음 영역
+                metadata.className = "people-chat-meta"; // 오른쪽 시간과 알림 배치
+                const time = document.createElement("time"); // 실제 저장 시각
+                time.className = "people-chat-time"; // 보조 시각 스타일
                 const badge = document.createElement("span"); // 읽지 않은 대화 배지
                 badge.className = "direct-unread-badge"; // 공통 알림 모양
                 badge.textContent = "!"; // 읽지 않음 표시
                 badge.setAttribute("aria-hidden", "true"); // 버튼 이름에서 상태 별도 표시
-                button.replaceChildren(name, badge); // 대화와 상태 표시 구성
+                metadata.replaceChildren(time, badge); // 시각과 읽지 않음 조립
+                button.replaceChildren(avatar, body, metadata); // 대화 행 구성
                 button.addEventListener("click", () => open(conversations.find((item) => item.id === conversationId))); // 최신 상대방 자료 사용
-                entry = { button, name, badge }; // 같은 요소 재사용 자료
+                entry = { button, avatar, name, preview, time, badge }; // 같은 요소 재사용 자료
             }
-            const { button, name, badge } = entry; // 대화 행의 화면 요소
+            const { button, avatar, name, preview, time, badge } = entry; // 대화 행의 화면 요소
             const unread = validId(conversation.unread_message_id) && compareId(conversation.unread_message_id, acknowledged.get(conversationId) || "0") > 0; // 확인한 읽음 이후의 새 메시지
-            name.textContent = conversation.other_user.username; // 공개 사용자명
+            const username = conversation.other_user.username; // 공개 사용자명
+            const lastMessage = conversation.last_message; // 읽기 권한이 있는 최신 요약
+            avatar.textContent = Array.from(username)[0].toUpperCase(); // 상대방 이름 첫 글자
+            name.textContent = username; // 공개 사용자명
+            preview.textContent = lastMessage?.content ?? "대화를 시작해 보세요."; // 원문 실행 없는 요약 표시
+            time.hidden = !lastMessage; // 저장 시각이 없는 경우 시간 숨김
+            time.dateTime = lastMessage?.created_at ?? ""; // 기계 판독 시각
+            time.textContent = lastMessage ? previewTime.format(new Date(lastMessage.created_at)) : ""; // 사용자 시간대의 저장 시각
+            button.hidden = !username.toLocaleLowerCase("ko-KR").includes(filter) && !lastMessage?.content.toLocaleLowerCase("ko-KR").includes(filter); // 이름과 메시지 요약 검색
+            visibleCount += Number(!button.hidden); // 조건에 맞는 대화 수
             badge.hidden = !unread; // 현재 대화의 안 읽은 상태
             hasUnread ||= unread; // 전체 레일 배지 반영
             button.setAttribute("aria-label", `${conversation.other_user.username}${unread ? " · 읽지 않은 메시지 있음" : ""}`); // 화면 낭독용 상태
@@ -78,6 +96,7 @@ export function mountDirectUI({ byId, request, getUser, isReady, onOpen, onError
             byId("direct-list").replaceChildren(...[...nextButtons.values()].map((entry) => entry.button)); // 변경된 대화 탐색 목록
         }
         listButtons = nextButtons; // 표시한 대화 요소 보관
+        byId("people-list-empty").hidden = !getUser() || visibleCount > 0; // 로그인한 빈 목록 표시
         byId("direct-rail-unread").hidden = !hasUnread; // 전체 개인 대화의 읽지 않음 표시
         byId("direct-rail").setAttribute("aria-label", hasUnread ? "개인 대화 · 읽지 않은 메시지 있음" : "개인 대화"); // 레일의 접근 가능한 알림
         byId("channel-menu-unread").hidden = !hasUnread; // 채널 화면의 모바일 알림
@@ -96,6 +115,7 @@ export function mountDirectUI({ byId, request, getUser, isReady, onOpen, onError
         byId("direct-search-input").disabled = !ready; // 게스트 검색 차단
         byId("direct-search-submit").disabled = !ready; // 게스트 요청 차단
         byId("direct-refresh").disabled = !ready; // 게스트 목록 조회 차단
+        byId("people-list-search").disabled = !ready; // 게스트의 개인 목록 검색 제한
         const input = byId("direct-input"); // 개인 초안 입력
         const validContent = /[^\p{White_Space}\uFEFF]/u.test(input.value) && Array.from(input.value).length <= 2000 && !input.value.includes("\u0000"); // 저장 가능한 본문
         input.disabled = !ready || !active || !selected || Boolean(feeds.get(selected?.id)?.blocked); // 확인된 개인 대화만 입력
@@ -147,7 +167,7 @@ export function mountDirectUI({ byId, request, getUser, isReady, onOpen, onError
             {
                 return; // 이전 응답 무시
             }
-            if (!Array.isArray(response.conversations) || response.conversations.some((conversation) => !validConversation(conversation) || (conversation.unread_message_id != null && !validId(conversation.unread_message_id))) || new Set(response.conversations.map((conversation) => conversation.id)).size !== response.conversations.length) // 대화 목록과 알림 기준 계약
+            if (!Array.isArray(response.conversations) || response.conversations.some((conversation) => !validConversation(conversation) || !validPreview(conversation.last_message) || (conversation.unread_message_id != null && !validId(conversation.unread_message_id))) || new Set(response.conversations.map((conversation) => conversation.id)).size !== response.conversations.length) // 대화 목록과 알림 기준 계약
             {
                 throw new Error("개인 대화 목록을 확인하지 못했습니다."); // 잘못된 목록 거절
             }
@@ -236,7 +256,6 @@ export function mountDirectUI({ byId, request, getUser, isReady, onOpen, onError
         byId("direct-file-status").textContent = ATTACHMENT_LIMIT_TEXT; // 이전 파일 상태 제거
         selected = conversation; // 현재 상대방 고정
         active = true; // 개인 대화 표시
-        showNavigation(true); // 개인 대화 목록 모드 유지
         const userId = getUser().id; // 현재 계정 경계
         const requestVersion = version; // 계정 수명
         onOpen(); // 채널 조회 중단과 화면 전환
@@ -364,6 +383,7 @@ export function mountDirectUI({ byId, request, getUser, isReady, onOpen, onError
         byId("direct-file").value = ""; // 이전 계정의 선택 파일 제거
         byId("direct-file-status").textContent = ATTACHMENT_LIMIT_TEXT; // 이전 파일 상태 제거
         byId("direct-search-input").value = ""; // 검색어 제거
+        byId("people-list-search").value = ""; // 이전 계정의 목록 필터 제거
         byId("direct-search-results").replaceChildren(); // 검색 결과 제거
         renderBubbles(null, []); // 계정 종료 후 말풍선과 참조 정리
         byId("direct-title").textContent = "개인 대화"; // 상대방 이름 제거
@@ -391,7 +411,7 @@ export function mountDirectUI({ byId, request, getUser, isReady, onOpen, onError
                 return; // 이전 계정 또는 잘못된 대상 무시
             }
             const existing = conversations.find((entry) => entry.id === created.conversation.id); // 기존 대화의 미확인 상태 조회
-            conversations = [{ ...created.conversation, unread_message_id: existing?.unread_message_id ?? null }, ...conversations.filter((entry) => entry.id !== created.conversation.id)]; // 미확인 상태를 보존한 목록 병합
+            conversations = [{ ...existing, ...created.conversation }, ...conversations.filter((entry) => entry.id !== created.conversation.id)]; // 기존 요약과 읽지 않음 보존
             byId("direct-search-results").replaceChildren(); // 이전 검색 결과 제거
             await open(created.conversation); // 생성한 대화 표시
         }
@@ -637,5 +657,6 @@ export function mountDirectUI({ byId, request, getUser, isReady, onOpen, onError
     {
         feeds.get(selected?.id)?.renameUser(userId, username); // 현재 기록의 작성자 갱신
     }
-    return { render, refresh, clear, close, suspend, resume, readShown, showNavigation, startConversation, renameUser, isNavigationOpen: () => navigationOpen, isActive: () => active, isBusy: () => Boolean(sending) }; // 계정과 채널 연결 경계
+    byId("people-list-search").addEventListener("input", renderList); // 조회 없이 검색어에 맞는 대화만 표시
+    return { render, refresh, clear, close, suspend, resume, readShown, showNavigation, startConversation, renameUser, isActive: () => active, isBusy: () => Boolean(sending) }; // 계정과 채널 연결 경계
 }

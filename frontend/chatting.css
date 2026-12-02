@@ -1,7 +1,7 @@
 .workspace /* 메신저 전체 배치 */
 {
     display: grid; /* 요소 배치 방식 */
-    grid-template-columns: 80px 274px minmax(0, 1fr) 234px; /* 열 너비 */
+    grid-template-columns: 224px minmax(0, 1fr) 310px; /* 서버 영역과 채팅 및 친구 열 */
     width: 100%; /* 가로 크기 */
     height: 100vh; /* 기본 화면 높이 */
     height: 100dvh; /* 모바일 주소창에 맞춘 높이 */
@@ -10,59 +10,29 @@
 }
 .navigation-panel /* 데스크톱 서버 목록과 채널 목록 */
 {
-    display: contents; /* 두 목록의 기존 격자 열 유지 */
+    display: flex; /* 서버와 채널을 같은 열에 배치 */
+    flex-direction: column; /* 서버 목록 아래 채널 배치 */
+    min-height: 0; /* 짧은 화면에서 채널 스크롤 */
+    min-width: 0; /* 첫 번째 열 너비 유지 */
+    background: linear-gradient(145deg, #191827, #12111c); /* 첨부 시안의 보라 계열 배경 */
 }
 .server-rail /* 서버 선택 막대 */
 {
     display: flex; /* 요소 배치 방식 */
     flex-direction: column; /* 요소 배치 방향 */
-    align-items: center; /* 교차축 정렬 */
-    gap: 20px; /* 요소 간격 */
-    padding: 22px 0; /* 안쪽 여백 */
-    background: #11111b; /* 배경색과 무늬 */
-    border-right: 1px solid var(--lineColor); /* 오른쪽 경계선 */
+    gap: 10px; /* 서버 조작 간격 */
+    padding: 14px; /* 서버 영역 안쪽 여백 */
+    flex-shrink: 0; /* 서버 메뉴 공간 확보 */
+    border-bottom: 1px solid var(--lineColor); /* 채널 탐색과 구분 */
     min-height: 0; /* 최소 높이 */
-}
-.server-mark /* 서비스 로고 */
-{
-    display: grid; /* 요소 배치 방식 */
-    place-items: center; /* 가로 세로 정렬 */
-    width: 52px; /* 가로 크기 */
-    height: 52px; /* 세로 크기 */
-    border-radius: 15px; /* 모서리 둥글기 */
-    color: white; /* 글자색 */
-    font-weight: 800; /* 글자 굵기 */
-    background: linear-gradient(135deg, #8b72ef, #5541bd); /* 배경색과 무늬 */
-    box-shadow: var(--purpleGlow); /* 그림자 */
-}
-.rail-line /* 서버 구분선 */
-{
-    width: 30px; /* 가로 크기 */
-    height: 2px; /* 세로 크기 */
-    background: var(--lineColor); /* 배경색과 무늬 */
 }
 .server-list /* 실제 소속 탐색 영역 */
 {
     display: flex; /* 요소 배치 방식 */
     flex-direction: column; /* 요소 배치 방향 */
-    align-items: center; /* 교차축 정렬 */
-    gap: 12px; /* 요소 간격 */
-    max-height: 65vh; /* 최대 높이 */
+    gap: 6px; /* 서버 버튼 간격 */
+    max-height: min(23dvh, 180px); /* 긴 서버 목록 일부를 스크롤로 표시 */
     overflow-y: auto; /* 세로 넘침 처리 */
-}
-.rail-caption /* 레일 작은 문구 */
-{
-    margin-top: auto; /* 위쪽 여백 */
-    color: var(--mutedColor); /* 글자색 */
-    font-size: 10px; /* 글자 크기 */
-    letter-spacing: 2px; /* 글자 간격 */
-    text-align: center; /* 글자 정렬 */
-    line-height: 1.6; /* 줄 높이 */
-}
-.rail-bottom /* 레일 하단 브랜드 */
-{
-    color: var(--accentHover); /* 글자색 */
-    font-weight: bold; /* 글자 굵기 */
 }
 .channel-sidebar /* 관리와 긴 목록의 공존 */
 {
@@ -70,13 +40,13 @@
     flex-direction: column; /* 요소 배치 방향 */
     min-width: 0; /* 최소 너비 */
     min-height: 0; /* 최소 높이 */
-    background: #1b1b2a; /* 배경색과 무늬 */
+    flex: 1; /* 채널과 계정에 남은 높이 사용 */
+    background: transparent; /* 왼쪽 열 배경 사용 */
     border-right: 1px solid #343448; /* 오른쪽 경계선 */
 }
 .workspace-heading /* 서비스 제목 영역 */
 {
-    padding: 25px 20px; /* 안쪽 여백 */
-    min-height: 110px; /* 최소 높이 */
+    padding: 12px 14px; /* 사이드바 제목 안쪽 여백 */
     border-bottom: 1px solid var(--lineColor); /* 아래쪽 경계선 */
 }
 .workspace-heading h1 /* 작업 공간 이름 */
@@ -103,9 +73,8 @@
 }
 .server-tools /* 서버 관리 묶음 */
 {
-    min-height: 285px; /* 최소 높이 */
-    padding: 18px; /* 안쪽 여백 */
-    margin-bottom: 18px; /* 아래쪽 여백 */
+    padding: 12px; /* 서버 카드 안쪽 여백 */
+    margin-bottom: 12px; /* 채널 목록과의 간격 */
     background: var(--panelBg); /* 배경색과 무늬 */
     border: 1px solid #625681; /* 테두리 */
     border-radius: 14px; /* 모서리 둥글기 */
@@ -170,25 +139,6 @@
     font-size: 12px; /* 글자 크기 */
     line-height: 1.8; /* 줄 높이 */
 }
-.direct-navigation /* 개인 대화 탐색 영역 */
-{
-    padding-top: 2px; /* 삽입 패널의 위쪽 미세 여백 */
-}
-.server-choice.direct-rail /* 개인 대화의 레일 첫 버튼 */
-{
-    position: relative; /* 읽지 않음 배지 위치 기준 */
-    display: grid; /* 아이콘 가운데 배치 */
-    place-items: center; /* 가로 세로 정렬 */
-    overflow: visible; /* 바깥쪽 배지 표시 */
-}
-.direct-rail svg /* 개인 대화 사람 아이콘 */
-{
-    width: 22px; /* 사람 아이콘 크기 */
-    fill: none; /* 내부 채움 없는 모양 */
-    stroke: currentColor; /* 버튼 색의 아이콘 선 */
-    stroke-width: 1.8; /* 아이콘 선 굵기 */
-    stroke-linecap: round; /* 아이콘의 둥근 끝 */
-}
 .direct-unread-badge /* 읽지 않은 개인 대화 배지 */
 {
     display: inline-grid; /* 배지 글자 가운데 정렬 */
@@ -202,24 +152,11 @@
     font-size: 11px; /* 느낌표 글자 크기 */
     font-weight: 800; /* 배지 강조 글자 굵기 */
 }
-.direct-rail .direct-unread-badge, .navigation-toggle .direct-unread-badge /* 개인 대화 전체 알림 */
+.people-list-button .direct-unread-badge, .navigation-toggle .direct-unread-badge /* 개인 대화 전체 알림 */
 {
     position: absolute; /* 사람 아이콘 위 알림 표시 */
     top: -4px; /* 배지 위쪽 위치 */
     right: -4px; /* 배지 오른쪽 위치 */
-}
-#direct-list .direct-choice /* 개인 대화 행과 상태 표시 배치 */
-{
-    display: flex; /* 상대방과 배지의 한 줄 배치 */
-    align-items: center; /* 대화 이름과 알림의 세로 정렬 */
-    justify-content: space-between; /* 오른쪽 끝의 읽지 않음 표시 */
-    gap: 8px; /* 이름과 배지 사이 간격 */
-}
-.direct-choice > span:first-child /* 긴 상대방 이름 표시 */
-{
-    overflow: hidden; /* 좁은 패널 가로 넘침 방지 */
-    text-overflow: ellipsis; /* 긴 이름 말줄임 */
-    white-space: nowrap; /* 대화 행 한 줄 유지 */
 }
 .direct-search, .friend-search /* 사용자 검색 입력과 버튼 */
 {
@@ -254,8 +191,8 @@
     display: flex; /* 요소 배치 방식 */
     align-items: center; /* 교차축 정렬 */
     gap: 13px; /* 요소 간격 */
-    min-height: 76px; /* 최소 높이 */
-    padding: 15px 24px; /* 안쪽 여백 */
+    min-height: 86px; /* 첨부 시안의 상단 높이 */
+    padding: 17px 25px; /* 상단 안쪽 여백 */
     background: #11101a; /* 배경색과 무늬 */
     border-bottom: 1px solid var(--lineColor); /* 아래쪽 경계선 */
 }
@@ -272,7 +209,7 @@
 }
 .channel-heading h2 /* 채널 이름 */
 {
-    font-size: 16px; /* 글자 크기 */
+    font-size: 19px; /* 첨부 시안의 채팅 제목 크기 */
 }
 .channel-heading p /* 채널 설명 */
 {
@@ -285,6 +222,13 @@
     color: var(--accentHover); /* 글자색 */
     font-size: 10px; /* 글자 크기 */
     font-weight: bold; /* 글자 굵기 */
+}
+.header-tag /* 채널에 표시하는 팀 프로젝트 배지 */
+{
+    padding: 7px 12px; /* 배지 안쪽 여백 */
+    border: 1px solid #49376c; /* 첨부 시안의 배지 경계 */
+    border-radius: 7px; /* 배지 모서리 */
+    background: #211832; /* 어두운 보라색 배경 */
 }
 .preview-banner /* 실제 갱신 안내 */
 {
@@ -310,7 +254,7 @@
     flex: 1; /* 남은 공간 배분 */
     min-height: 0; /* 최소 높이 */
     overflow-y: auto; /* 세로 넘침 처리 */
-    padding: 25px; /* 안쪽 여백 */
+    padding: 28px 35px; /* 넓은 화면의 대화 안쪽 여백 */
 }
 .channel-welcome /* 채널 시작 소개 */
 {
@@ -364,10 +308,10 @@
 }
 .composer /* 메시지 입력 상자 */
 {
-    padding: 12px; /* 안쪽 여백 */
-    background: var(--inputBg); /* 배경색과 무늬 */
-    border: 1px solid var(--lineColor); /* 테두리 */
-    border-radius: 12px; /* 모서리 둥글기 */
+    padding: 14px; /* 첨부 시안의 입력 상자 여백 */
+    background: linear-gradient(135deg, #29213f, #211a35); /* 보라색 그라데이션 */
+    border: 1px solid #39304f; /* 입력 상자 경계 */
+    border-radius: 14px; /* 입력 상자 모서리 */
 }
 .composer textarea /* 메시지 작성 필드 */
 {
@@ -444,12 +388,12 @@
     display: flex; /* 요소 배치 방식 */
     align-items: center; /* 교차축 정렬 */
     justify-content: space-between; /* 주축 정렬 */
-    min-height: 28px; /* 최소 높이 */
-    margin-bottom: 2px; /* 아래쪽 여백 */
+    min-height: 48px; /* 첨부 시안의 제목 높이 */
+    border-bottom: 1px solid var(--lineColor); /* 친구 제목과 검색 도구 구분 */
 }
 .friend-heading h2 /* 친구 제목 */
 {
-    font-size: 17px; /* 글자 크기 */
+    font-size: 23px; /* 첨부 시안의 친구 제목 크기 */
 }
 .friend-status /* 친구 상태 안내 */
 {
@@ -921,9 +865,9 @@
 {
     padding: 6px 8px; /* 안쪽 여백 */
 }
-.channel-sidebar, .friend-sidebar /* 모바일 양쪽 목록 */
+.friend-sidebar /* 친구 목록의 시안 배경 */
 {
-    background: var(--sideBg); /* 배경색과 무늬 */
+    background: linear-gradient(145deg, #191827, #12111c); /* 어두운 보라색 배경 */
 }
 .conversation-header, .preview-banner, .composer-region /* 대화창 고정 영역 */
 {
@@ -934,7 +878,7 @@
 {
     .workspace /* 서버 막대와 채널 목록, 대화 영역 */
     {
-        grid-template-columns: 65px 220px minmax(0, 1fr); /* 세 영역의 너비 */
+        grid-template-columns: 224px minmax(0, 1fr); /* 서버와 대화의 두 열 */
     }
     .friend-sidebar /* 접힌 친구 목록 */
     {
@@ -966,8 +910,6 @@
     }
     .navigation-panel /* 왼쪽 서버와 채널 패널 */
     {
-        display: grid; /* 서버 막대와 채널 목록 배치 */
-        grid-template-columns: 50px minmax(0, 1fr); /* 서버 막대와 채널 영역 너비 */
         position: fixed; /* 대화 위에 배치 */
         inset: 0 auto 0 0; /* 화면 왼쪽 정렬 */
         width: min(300px, calc(100% - 50px)); /* 터치로 닫을 바깥 영역 확보 */
@@ -980,17 +922,6 @@
     {
         visibility: visible; /* 요청한 목록 표시 */
         transform: translateX(0); /* 화면 왼쪽으로 이동 */
-    }
-    .server-rail /* 작은 서버 막대 */
-    {
-        padding: 12px 0; /* 위아래 여백 */
-        gap: 12px; /* 서버 아이콘 간격 */
-    }
-    .server-mark, .server-choice /* 작은 서버 아이콘 */
-    {
-        width: 34px; /* 아이콘 너비 */
-        min-height: 34px; /* 누를 수 있는 높이 */
-        height: 34px; /* 아이콘 높이 */
     }
     .sidebar-toggle /* 채널과 친구 목록 버튼 */
     {
@@ -1007,6 +938,10 @@
     .composer-region /* 모바일 메시지 작성 영역 */
     {
         padding: 10px 10px max(10px, env(safe-area-inset-bottom)); /* 하단 안전 영역 확보 */
+    }
+    .composer /* 좁은 화면의 입력 상자 */
+    {
+        padding: 10px; /* 입력 도구 공간 확보 */
     }
     .header-tag, .header-hash /* 대화 상단 보조 문구와 기호 */
     {
@@ -1032,4 +967,239 @@
     {
         transition: none; /* 이동 효과 생략 */
     }
+}
+
+.server-list-heading /* 서버 목록의 제목 */
+{
+    color: var(--mutedColor); /* 서버 목록 안내 색상 */
+    text-align: center; /* 서버 목록 가운데 정렬 */
+    font-size: 12px; /* 작은 제목 크기 */
+}
+.server-brand /* 서버 목록 위 서비스 로고 */
+{
+    display: grid; /* 이니셜 가운데 배치 */
+    place-items: center; /* 가로 세로 정렬 */
+    width: 42px; /* 사이드바 로고 너비 */
+    height: 42px; /* 사이드바 로고 높이 */
+    border-radius: 12px; /* 로고의 모서리 */
+    background: linear-gradient(135deg, #a855f7, #7136df); /* 첨부 시안의 보라색 로고 */
+    color: white; /* 이니셜 글자색 */
+    font-weight: 800; /* 이니셜 강조 */
+}
+#server-list .server-choice /* 전체 이름이 보이는 서버 버튼 */
+{
+    display: block; /* 서버별 한 행 */
+    width: 100%; /* 탐색 열 전체 너비 */
+    min-height: 44px; /* 터치 영역 */
+    padding: 8px 12px; /* 이름 주변 여백 */
+    overflow: hidden; /* 긴 이름의 가로 넘침 방지 */
+    text-overflow: ellipsis; /* 긴 이름 말줄임 */
+    white-space: nowrap; /* 서버 이름 한 줄 표시 */
+    text-align: left; /* 서버 이름 왼쪽 정렬 */
+    background: #211d35; /* 기본 서버 카드 */
+    border: 1px solid #49376c; /* 보라색 카드 경계 */
+}
+#server-list .server-choice:hover, #server-list .server-choice[aria-pressed="true"] /* 선택된 서버 카드 */
+{
+    background: #3c2858; /* 선택한 서버의 보라색 */
+    border-color: var(--accentColor); /* 선택한 서버 테두리 */
+}
+.people-list-button, .server-add-button, .server-settings-trigger /* 서버 열의 주요 동작 */
+{
+    color: #e3d4ff; /* 아이콘과 글자 색상 */
+    background: #211b35; /* 어두운 보라색 버튼 */
+    border: 1px solid #51416f; /* 버튼 경계 */
+    border-radius: 11px; /* 둥근 버튼 모서리 */
+}
+.people-list-button, .server-settings-trigger /* 아이콘과 설명을 담는 버튼 */
+{
+    position: relative; /* 읽지 않음 배지 위치 기준 */
+    display: flex; /* 아이콘과 설명의 행 배치 */
+    align-items: center; /* 가운데 높이 정렬 */
+    gap: 9px; /* 아이콘과 글자 간격 */
+    width: 100%; /* 서버 열 전체 너비 */
+    min-height: 44px; /* 손가락으로 누를 영역 */
+    padding: 8px 12px; /* 버튼 안쪽 여백 */
+    text-align: left; /* 버튼 이름 왼쪽 정렬 */
+}
+.people-list-button[aria-pressed="true"], .people-list-button:hover, .server-settings-wrap[open] > summary /* 선택한 조작 */
+{
+    background: #34244e; /* 버튼 강조 배경 */
+    border-color: var(--accentColor); /* 선택 경계 */
+}
+.server-add-button /* 서버 생성 더하기 동작 */
+{
+    width: 44px; /* 가로 터치 크기 */
+    height: 44px; /* 세로 터치 크기 */
+    font-size: 26px; /* 더하기 기호 크기 */
+}
+.server-settings-wrap /* 채널 아래의 서버 설정 메뉴 */
+{
+    position: relative; /* 위쪽 메뉴 위치 기준 */
+    padding: 8px 12px; /* 하단 계정과 메뉴 간격 */
+}
+.server-settings-trigger /* 서버 설정 펼침 버튼 */
+{
+    cursor: pointer; /* 클릭 가능한 동작 안내 */
+    list-style: none; /* 기본 펼침 삼각형 숨김 */
+}
+.server-settings-trigger::-webkit-details-marker /* 웹킷의 기본 펼침 기호 */
+{
+    display: none; /* 자체 화살표 사용 */
+}
+.server-settings-trigger .chevron /* 펼침 방향 표시 */
+{
+    width: 15px; /* 작은 화살표 크기 */
+    margin-left: auto; /* 오른쪽 끝으로 배치 */
+}
+.server-settings-wrap[open] .chevron /* 열린 설정 메뉴 방향 */
+{
+    transform: rotate(180deg); /* 열린 상태 화살표 */
+}
+.server-settings-menu /* 역할에 따라 보이는 서버 관리 항목 */
+{
+    position: absolute; /* 정보 위에 펼치는 목록 */
+    inset: auto 12px calc(100% + 2px); /* 버튼 바로 위에 배치 */
+    z-index: 2; /* 스크롤 영역보다 위에 표시 */
+    display: grid; /* 서버 작업을 한 열로 배치 */
+    gap: 2px; /* 메뉴 사이 간격 */
+    padding: 6px; /* 메뉴 안쪽 여백 */
+    background: #1c192c; /* 첨부 시안의 보라색 메뉴 배경 */
+    border: 1px solid #49376c; /* 메뉴 테두리 */
+    border-radius: 12px; /* 메뉴 모서리 */
+    box-shadow: 0 14px 36px #000c; /* 겹친 채널과 메뉴 구분 */
+}
+.server-menu-item /* 실제 서버 관리 버튼 */
+{
+    display: flex; /* 그림과 메뉴 이름의 한 줄 배치 */
+    align-items: center; /* 아이콘과 이름 높이 정렬 */
+    gap: 8px; /* 그림과 글자 간격 */
+    min-height: 42px; /* 메뉴의 세로 터치 영역 */
+    padding: 7px 9px; /* 메뉴 안쪽 여백 */
+    text-align: left; /* 선택지 이름 왼쪽 정렬 */
+    border-radius: 8px; /* 선택 배경 모서리 */
+    background: transparent; /* 공통 메뉴 배경 사용 */
+}
+.server-menu-item:hover:not(:disabled) /* 현재 가리키는 서버 메뉴 */
+{
+    background: #2e2647; /* 선택지 강조 배경 */
+}
+.server-menu-item.danger /* 탈퇴와 삭제 메뉴 색상 */
+{
+    color: #ff9baf; /* 경고 계열의 명확한 글자색 */
+}
+.people-search-tools /* 개인 목록 필터와 새로고침 */
+{
+    display: flex; /* 검색과 새로고침의 행 배치 */
+    align-items: center; /* 조작 높이 중앙 정렬 */
+    gap: 8px; /* 두 조작 사이 간격 */
+    margin-bottom: 14px; /* 대화 행과의 간격 */
+}
+.people-search-tools input /* 개인 목록 검색란 */
+{
+    min-width: 0; /* 아주 좁은 화면에서 입력란 축소 */
+}
+.people-search-tools .history-button /* 목록 새로고침 */
+{
+    flex: none; /* 버튼 문구 너비 유지 */
+    min-height: 42px; /* 모바일의 누르기 영역 */
+}
+.people-chat-list /* 대화 요약 행 목록 */
+{
+    gap: 6px; /* 대화 행 사이 간격 */
+}
+#direct-list .people-chat-item /* 최근 개인 대화 요약 */
+{
+    display: flex; /* 이름 아이콘과 대화 정보 배치 */
+    align-items: center; /* 요약 행 요소의 높이 정렬 */
+    gap: 12px; /* 행 내부 간격 */
+    width: 100%; /* 목록 너비 사용 */
+    min-width: 0; /* 긴 메시지로 인한 넘침 방지 */
+    min-height: 70px; /* 요약 행의 선택 영역 */
+    padding: 8px 10px; /* 요약 행 안쪽 여백 */
+    border: 1px solid #49376c; /* 첨부 시안의 요약 카드 테두리 */
+    border-radius: 10px; /* 요약 행 모서리 */
+    background: #211d35; /* 요약 행 배경 */
+    text-align: left; /* 이름과 요약 왼쪽 배치 */
+}
+#direct-list .people-chat-item:hover /* 확인할 개인 대화 */
+{
+    background: #36304d; /* 선택 전 행 강조 */
+    border-color: var(--accentColor); /* 보라색 강조 테두리 */
+}
+.people-chat-avatar /* 개인 대화의 이름 이니셜 */
+{
+    display: grid; /* 이름 가운데 배치 */
+    place-items: center; /* 가로 세로 중앙 정렬 */
+    flex: none; /* 원형 너비 유지 */
+    width: 44px; /* 이름 아이콘 가로 크기 */
+    height: 44px; /* 이름 아이콘 세로 크기 */
+    border-radius: 50%; /* 원형 이름 표시 */
+    background: #6346c1; /* 보라색 이름 아이콘 */
+    color: white; /* 배경과 구분되는 이니셜 */
+    font-weight: 700; /* 이니셜 강조 */
+}
+.people-chat-body /* 상대 이름과 최근 메시지 */
+{
+    display: grid; /* 이름 아래에 미리보기 배치 */
+    flex: 1; /* 남은 행 너비 사용 */
+    min-width: 0; /* 긴 이름과 글자 자르기 */
+    gap: 4px; /* 두 문장 사이 간격 */
+}
+.people-chat-name, .people-chat-preview /* 긴 이름과 메시지 요약 */
+{
+    overflow: hidden; /* 행 안에 텍스트 표시 */
+    text-overflow: ellipsis; /* 잘린 내용 표시 */
+    white-space: nowrap; /* 한 줄 표시 */
+}
+.people-chat-name /* 상대방 사용자명 */
+{
+    font-weight: 700; /* 상대 이름 강조 */
+}
+.people-chat-preview, .people-chat-time /* 요약과 저장 시각 */
+{
+    color: var(--mutedColor); /* 보조 정보 글자색 */
+    font-size: 12px; /* 보조 글자 크기 */
+}
+.people-chat-meta /* 대화 시각과 읽지 않음 */
+{
+    display: grid; /* 시각 아래 읽지 않음 배지 */
+    justify-items: end; /* 행 오른쪽 정렬 */
+    gap: 4px; /* 시각과 배지 간격 */
+    max-width: 100px; /* 좁은 화면에서 내용 폭 보호 */
+    text-align: right; /* 시각의 오른쪽 정렬 */
+}
+.people-user-search /* 새 상대방 검색과 결과 */
+{
+    margin-top: 16px; /* 최근 대화 목록과 간격 */
+}
+.composer-tool-button /* 채널 이미지와 이모티콘 버튼 */
+{
+    flex: none; /* 선택 도구의 크기 유지 */
+    width: 36px; /* 그림 버튼 너비 */
+    height: 36px; /* 그림 버튼 높이 */
+}
+.emoji-tools /* 이모티콘 메뉴 위치 기준 */
+{
+    position: relative; /* 버튼 가까이에 선택지 배치 */
+}
+.emoji-options /* 채널의 문자 이모티콘 선택지 */
+{
+    position: absolute; /* 입력 영역 높이를 늘리지 않는 메뉴 */
+    bottom: calc(100% + 6px); /* 버튼 위에 표시 */
+    left: 0; /* 버튼의 왼쪽 기준 */
+    z-index: 2; /* 입력란보다 위에 표시 */
+    display: grid; /* 좁은 화면의 두 열 목록 */
+    grid-template-columns: repeat(2, 38px); /* 선택지 두 열 */
+    gap: 4px; /* 선택지 사이 간격 */
+    padding: 5px; /* 팝업 안쪽 여백 */
+    border: 1px solid #49376c; /* 팝업 보라색 테두리 */
+    border-radius: 9px; /* 팝업 모서리 */
+    background: #211d35; /* 입력 영역과 같은 배경 */
+}
+.attachment-controls .emoji-options button /* 이모티콘 선택 버튼 */
+{
+    min-height: 38px; /* 손가락으로 누를 높이 */
+    padding: 0; /* 이모티콘 중심 배치 */
+    font-size: 18px; /* 이모티콘 크기 */
 }

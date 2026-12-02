@@ -18,11 +18,11 @@
     <div class="workspace"> <!-- 메신저 전체 배치 -->
         <div class="navigation-panel" id="navigation-panel" tabindex="-1"> <!-- 함께 펼치는 서버 선택과 채널 목록 -->
         <aside class="server-rail" aria-label="작업 공간"> <!-- 서버 선택 영역 -->
-            <button type="button" id="direct-rail" class="server-choice direct-rail" aria-label="개인 대화" aria-controls="direct-navigation" aria-pressed="false" title="개인 대화"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1a7 7 0 0 1 14 0v1"/></svg><span id="direct-rail-unread" class="direct-unread-badge" aria-hidden="true" hidden>!</span></button> <!-- 개인 대화 목록과 읽지 않음 표시 -->
-            <div class="rail-line" aria-hidden="true"></div> <!-- 서버 구분선 -->
-            <div id="server-list" class="server-list"></div> <!-- 채널 없는 서버도 포함한 실제 목록 -->
-            <span class="rail-caption" aria-hidden="true">TEAM<br>SPACE</span> <!-- 공간 장식 문구 -->
-            <span class="rail-bottom" aria-hidden="true">S.</span> <!-- 하단 브랜드 장식 -->
+            <button type="button" id="direct-rail" class="people-list-button" aria-label="개인 대화" aria-controls="people-chat-list-view" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2"/></svg><span>사람 목록 보기</span><span id="direct-rail-unread" class="direct-unread-badge" aria-hidden="true" hidden>!</span></button> <!-- 실제 개인 대화 목록과 알림 -->
+            <div class="server-brand" aria-hidden="true">SM</div> <!-- 첨부 시안의 서비스 로고 -->
+            <div class="server-list-heading">서버 목록</div> <!-- 서버 탐색 제목 -->
+            <div id="server-list" class="server-list"></div> <!-- 참여 중인 서버 -->
+            <button type="button" id="create-server" class="server-add-button" aria-label="서버 만들기" title="서버 만들기" disabled>+</button> <!-- 서버 추가 버튼 -->
         </aside> <!-- 서버 영역 끝 -->
         <aside class="channel-sidebar" id="channel-sidebar" aria-label="채널 목록" tabindex="-1"> <!-- 채널 선택 영역 -->
             <header class="workspace-heading"> <!-- 작업 공간 제목 -->
@@ -34,8 +34,6 @@
             <section class="server-tools" aria-label="서버 관리"> <!-- 실제 소속 관리 -->
                 <strong id="selected-server">참여 서버 없음</strong> <!-- 현재 서버 이름 -->
                 <p id="server-status" role="status">로그인 후 서버를 확인합니다.</p> <!-- 소속과 역할 -->
-                <div class="server-actions"><button type="button" id="create-server" class="icon-action" aria-label="서버 만들기" data-tooltip="서버 만들기" title="서버 만들기" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20V8l8-4 8 4v12M9 20v-5h6v5M12 9v4M10 11h4"/></svg></button><button type="button" id="join-server" class="icon-action" aria-label="초대로 참여" data-tooltip="초대로 참여" title="초대로 참여" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 13a4 4 0 0 0 5.7 0l2-2a4 4 0 0 0-5.7-5.7l-1 1M14 11a4 4 0 0 0-5.7 0l-2 2a4 4 0 0 0 5.7 5.7l1-1M18 16v5M15.5 18.5h5"/></svg></button><button type="button" id="refresh-servers" class="icon-action" aria-label="목록 다시 확인" data-tooltip="목록 다시 확인" title="목록 다시 확인" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 7v5h-5M4 17v-5h5M5 9a7 7 0 0 1 12-2l3 5M19 15a7 7 0 0 1-12 2l-3-5"/></svg></button></div> <!-- 신규 회원의 진입 경로 -->
-                <div class="server-actions"><button type="button" id="invite-server" class="icon-action" aria-label="초대 관리" data-tooltip="초대 관리" title="초대 관리" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M18 8v6M15 11h6"/></svg></button><button type="button" id="leave-server" class="icon-action" aria-label="탈퇴" data-tooltip="탈퇴" title="탈퇴" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 4H5v16h5M9 12h11M16 8l4 4-4 4M5 6 10 4v16l-5-2"/></svg></button><button type="button" id="delete-server" class="icon-action" aria-label="서버 삭제" data-tooltip="서버 삭제" title="서버 삭제" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div> <!-- 실제 역할별 관리 버튼 -->
             </section> <!-- 서버 관리 끝 -->
             <nav class="channel-navigation" aria-label="텍스트 채널"> <!-- 채널 탐색 -->
                 <p class="section-label">텍스트 채널</p> <!-- 채널 목록 제목 -->
@@ -45,14 +43,17 @@
                 <button type="button" class="channel-retry" id="retry-channels" hidden>채널 목록 다시 확인</button> <!-- 실패한 실제 조회 재시도 -->
             </nav> <!-- 채널 탐색 끝 -->
             </section> <!-- 서버와 채널 묶음 끝 -->
-            <section class="direct-navigation" id="direct-navigation" aria-label="개인 대화" hidden> <!-- 개인 대화 탐색 -->
-                <p class="section-label">개인 대화 <button type="button" id="direct-refresh" class="history-button" disabled>목록 새로고침</button></p> <!-- 개인 대화와 목록 갱신 -->
-                <form id="direct-search-form" class="direct-search"><label class="visually-hidden" for="direct-search-input">사용자명 검색</label><input id="direct-search-input" maxlength="32" placeholder="사용자명 검색" autocomplete="off" disabled><button type="submit" id="direct-search-submit" class="search-action icon-action" aria-label="사용자 검색" title="사용자 검색" data-tooltip="사용자 검색" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></svg></button></form> <!-- 사용자 검색 -->
-                <div id="direct-search-results"></div> <!-- 검색한 사용자 목록 -->
-                <p id="direct-status" class="channel-status" role="status">로그인 후 개인 대화를 이용하세요.</p> <!-- 조회와 오류 안내 -->
-                <div id="direct-list"></div> <!-- 참여 중인 개인 대화 -->
-            </section> <!-- 개인 대화 탐색 끝 -->
             </div> <!-- 탐색 스크롤 영역 끝 -->
+            <details class="server-settings-wrap" id="server-settings-wrap"> <!-- 서버 설정 메뉴 -->
+                <summary class="server-settings-trigger" id="server-settings-trigger" aria-controls="server-settings-menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16M8 5v4M16 10v4M10 15v4"/></svg><span>서버 설정</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary> <!-- 서버 설정 열기 -->
+                <div class="server-settings-menu" id="server-settings-menu" role="group" aria-label="서버 설정"> <!-- 권한별 관리 메뉴 -->
+                    <button type="button" id="join-server" class="server-menu-item" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 13a4 4 0 0 0 5.7 0l2-2a4 4 0 0 0-5.7-5.7l-1 1M14 11a4 4 0 0 0-5.7 0l-2 2a4 4 0 0 0 5.7 5.7l1-1M18 16v5M15.5 18.5h5"/></svg><span>초대로 참여</span></button> <!-- 초대로 참여 메뉴 항목 -->
+                    <button type="button" id="refresh-servers" class="server-menu-item" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 7v5h-5M4 17v-5h5M5 9a7 7 0 0 1 12-2l3 5M19 15a7 7 0 0 1-12 2l-3-5"/></svg><span>목록 다시 확인</span></button> <!-- 목록 다시 확인 메뉴 항목 -->
+                    <button type="button" id="invite-server" class="server-menu-item" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M18 8v6M15 11h6"/></svg><span>초대 관리</span></button> <!-- 초대 관리 메뉴 항목 -->
+                    <button type="button" id="leave-server" class="server-menu-item danger" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 4H5v16h5M9 12h11M16 8l4 4-4 4M5 6 10 4v16l-5-2"/></svg><span>서버 나가기</span></button> <!-- 서버 나가기 메뉴 항목 -->
+                    <button type="button" id="delete-server" class="server-menu-item danger" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg><span>서버 삭제</span></button> <!-- 서버 삭제 메뉴 항목 -->
+                </div> <!-- 설정 메뉴 내용 끝 -->
+            </details> <!-- 서버 설정 끝 -->
             <footer class="user-panel"> <!-- 사용자 영역 -->
                 <div class="avatar guest-avatar" id="user-avatar" aria-hidden="true">G</div> <!-- 현재 사용자 이니셜 -->
                 <div class="user-details"><strong id="current-user">게스트</strong><span id="session-state" role="status" aria-live="polite">세션 확인 중</span></div> <!-- 사용자 상태와 인증 결과 안내 -->
@@ -61,6 +62,27 @@
             </footer> <!-- 사용자 영역 끝 -->
         </aside> <!-- 채널 영역 끝 -->
         </div> <!-- 서버 목록 패널 끝 -->
+        <main class="conversation people-view" id="people-chat-list-view" aria-labelledby="people-list-title" hidden> <!-- 참여 중인 개인 대화의 메인 목록 -->
+            <header class="conversation-header"> <!-- 개인 대화 목록 상단 -->
+                <button type="button" class="sidebar-toggle navigation-toggle" id="people-sidebar-toggle" aria-controls="navigation-panel" aria-expanded="false" aria-label="서버 목록" title="서버 목록"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button> <!-- 왼쪽 서버 목록 버튼 -->
+                <div class="channel-heading"><h2 id="people-list-title" tabindex="-1">개인 채팅</h2><p>최근 대화와 읽지 않은 메시지</p></div> <!-- 개인 채팅 제목 -->
+                <button type="button" class="sidebar-toggle friends-toggle" aria-controls="friend-panel" aria-expanded="false" aria-label="친구 목록" title="친구 목록"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2"/></svg></button> <!-- 오른쪽 친구 목록 버튼 -->
+            </header> <!-- 개인 채팅 제목 끝 -->
+            <section class="message-scroll people-list-scroll" aria-label="개인 채팅 목록"> <!-- 검색과 기존 대화 목록 -->
+                <div class="people-search-tools"> <!-- 검색과 목록 갱신 도구 -->
+                    <label class="visually-hidden" for="people-list-search">개인 채팅 검색</label> <!-- 목록 검색 이름 -->
+                    <input type="search" id="people-list-search" placeholder="개인 채팅 검색" autocomplete="off" disabled> <!-- 대화 이름과 메시지 검색 -->
+                    <button type="button" id="direct-refresh" class="history-button" disabled>목록 새로고침</button> <!-- 대화 새로고침 -->
+                </div> <!-- 대화 검색 도구 끝 -->
+                <p id="people-list-empty" class="channel-status" hidden>표시할 개인 채팅이 없습니다.</p> <!-- 검색 결과 없음 안내 -->
+                <div class="people-chat-list" id="direct-list"></div> <!-- 실제 참여 중인 개인 채팅 -->
+                <div class="people-user-search"> <!-- 새 상대방 검색 -->
+                    <form id="direct-search-form" class="direct-search"><label class="visually-hidden" for="direct-search-input">사용자명 검색</label><input id="direct-search-input" maxlength="32" placeholder="새 대화 상대 검색" autocomplete="off" disabled><button type="submit" id="direct-search-submit" class="search-action icon-action" aria-label="사용자 검색" title="사용자 검색" data-tooltip="사용자 검색" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></svg></button></form> <!-- 사용자 검색 -->
+                    <div id="direct-search-results"></div> <!-- 일치하는 사용자 목록 -->
+                    <p id="direct-status" class="channel-status" role="status">로그인 후 개인 대화를 이용하세요.</p> <!-- 조회와 오류 안내 -->
+                </div> <!-- 새 상대방 검색 끝 -->
+            </section> <!-- 개인 채팅 목록 끝 -->
+        </main> <!-- 개인 대화 목록 화면 끝 -->
         <main class="conversation" id="channel-conversation"> <!-- 채널 대화 영역 -->
             <header class="conversation-header"> <!-- 현재 채널 제목 -->
                 <button type="button" class="sidebar-toggle navigation-toggle" id="sidebar-toggle" aria-controls="navigation-panel" aria-expanded="false" aria-label="서버 목록" title="서버 목록"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="direct-unread-badge" id="channel-menu-unread" aria-hidden="true" hidden>!</span></button> <!-- 왼쪽 서버 목록 버튼과 읽지 않음 표시 -->
@@ -80,7 +102,7 @@
                 <form class="composer" id="message-form"> <!-- 실제 메시지 저장 폼 -->
                     <label class="visually-hidden" for="message-input" id="message-label">메시지 작성</label> <!-- 메시지 필드 레이블 -->
                     <textarea id="message-input" rows="2" placeholder="로그인 후 메시지를 작성하세요" disabled aria-describedby="composer-help message-count composer-feedback"></textarea> <!-- 여러 줄 메시지 입력 -->
-                    <div class="composer-footer"><span class="message-count" id="message-count">0 / 2,000</span><div class="attachment-controls"><input type="file" id="channel-file" class="visually-hidden attachment-input" aria-label="파일 선택" disabled><label for="channel-file" class="attachment-picker icon-action" title="파일 선택" data-tooltip="파일 선택"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12.5 15 5.5a4 4 0 0 1 5.7 5.7l-9 9a6 6 0 0 1-8.5-8.5l9-9M7 16l8-8"/></svg></label><button type="button" id="channel-upload" disabled>파일 전송</button><button type="button" id="channel-file-clear" class="attachment-clear" aria-label="선택한 파일 제거" title="선택한 파일 제거" disabled hidden>×</button><span id="channel-file-status" role="status">최대 200 MB</span></div><span class="composer-help" id="composer-help">Enter 전송 <span>·</span> Shift+Enter 줄바꿈</span><button type="submit" class="send-button" id="send-button" disabled>전송 <span aria-hidden="true">↗</span></button></div> <!-- 입력 수와 전송 버튼 -->
+                    <div class="composer-footer"><span class="message-count" id="message-count">0 / 2,000</span><div class="attachment-controls"><input type="file" id="channel-file" class="visually-hidden attachment-input" aria-label="파일 선택" disabled><label for="channel-file" class="attachment-picker icon-action" title="파일 선택" data-tooltip="파일 선택"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12.5 15 5.5a4 4 0 0 1 5.7 5.7l-9 9a6 6 0 0 1-8.5-8.5l9-9M7 16l8-8"/></svg></label><button type="button" class="icon-action composer-tool-button" id="image-attach-button" aria-label="이미지 첨부" title="이미지 첨부" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></button><div class="emoji-tools"><button type="button" class="icon-action composer-tool-button" id="emoji-button" aria-label="이모티콘 선택" title="이모티콘 선택" aria-controls="emoji-options" aria-expanded="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 3 4 3 4-3 4-3M9 9h.01M15 9h.01"/></svg></button><div id="emoji-options" class="emoji-options" role="group" aria-label="이모티콘" hidden><button type="button" aria-label="웃는 얼굴">🙂</button><button type="button" aria-label="하트">💜</button><button type="button" aria-label="좋아요">👍</button><button type="button" aria-label="축하">🎉</button></div></div><button type="button" id="channel-upload" disabled>파일 전송</button><button type="button" id="channel-file-clear" class="attachment-clear" aria-label="선택한 파일 제거" title="선택한 파일 제거" disabled hidden>×</button><span id="channel-file-status" role="status">최대 200 MB</span></div><span class="composer-help" id="composer-help">Enter 전송 <span>·</span> Shift+Enter 줄바꿈</span><button type="submit" class="send-button" id="send-button" disabled>전송 <span aria-hidden="true">↗</span></button></div> <!-- 입력 수와 전송 버튼 -->
                 </form> <!-- 실제 메시지 저장 폼 끝 -->
                 <p class="composer-feedback" id="composer-feedback" role="status">로그인 후 참여 중인 채널에 메시지를 보낼 수 있습니다.</p> <!-- 실제 전송 조건 안내 -->
             </div> <!-- 메시지 작성 영역 끝 -->

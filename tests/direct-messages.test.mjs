@@ -70,6 +70,12 @@ test("개인 대화의 참여자 권한과 차단 경계", async (context) => //
     assert.equal((await outsider.request("get_dm_messages.php?conversation_id=" + conversationId)).status, 403); // 제3자 조회 차단
     assert.equal((await outsider.request("send_dm.php", { conversation_id: conversationId, content: "침입" })).status, 403); // 제3자 전송 차단
     const first = await alice.request("send_dm.php", { conversation_id: conversationId, content: "첫 메시지" }); // 첫 참여자 저장
+    const previews = await Promise.all([alice.request("list_dms.php"), bob.request("list_dms.php"), outsider.request("list_dms.php")]); // 각 계정의 목록 미리보기 조회
+    for (const result of previews.slice(0, 2)) // 발신자와 수신자 범위
+    {
+        assert.deepEqual(result.data.conversations[0].last_message, { content: "첫 메시지", created_at: first.data.message.created_at }); // 실제 저장 메시지와 시각
+    }
+    assert.deepEqual(previews[2].data.conversations, []); // 제3자에게 메시지 미공개
     const firstMessageId = first.data.message.id; // 첫 번째 상대방의 미확인 메시지
     assert.equal((await alice.request("list_dms.php")).data.conversations[0].unread, false); // 보낸 본인의 메시지는 알림 없음
     const incoming = (await bob.request("list_dms.php")).data.conversations[0]; // 로그인 계정 전용 미확인 상태

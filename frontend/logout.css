@@ -1,10 +1,14 @@
+#profile-dialog /* 첨부 시안의 프로필 카드 너비 */
+{
+    width: min(650px, calc(100% - 30px)); /* 넓은 카드와 좁은 화면 여백 */
+}
 #profile-form dl /* 프로필 읽기 정보 배치 */
 {
     display: grid; /* 항목과 내용을 격자로 정렬 */
-    grid-template-columns: auto minmax(0, 1fr); /* 이름과 내용의 가로 배치 */
+    grid-template-columns: 80px minmax(0, 1fr); /* 시안의 항목 너비와 줄바꿈 영역 */
     align-items: center; /* 항목의 세로 중앙 정렬 */
-    gap: 10px 12px; /* 항목 간격 */
-    margin: 16px 0; /* 프로필 정보 여백 */
+    gap: 10px; /* 첨부 시안의 정보 간격 */
+    margin: 20px 0; /* 첨부 시안의 프로필 정보 여백 */
 }
 .profile-close-top /* 프로필 오른쪽 위 닫기 */
 {
@@ -29,7 +33,8 @@
 }
 #profile-form dt /* 프로필 항목 이름 */
 {
-    color: #b5c3d5; /* 항목 이름 색상 */
+    color: var(--accentHover); /* 시안의 보라색 항목 이름 */
+    font-size: 12px; /* 시안의 항목 이름 크기 */
     font-weight: 600; /* 항목 이름 강조 */
 }
 .profile-username-row input /* 사용자명 입력 */
@@ -41,9 +46,9 @@
 {
     flex: none; /* 저장 버튼 크기 유지 */
     padding: 8px 10px; /* 버튼 안쪽 여백 */
-    border: 1px solid var(--lineColor); /* 버튼 테두리 */
+    border: 1px solid #694b94; /* 보라색 버튼 테두리 */
     border-radius: 6px; /* 버튼 모서리 */
-    background: #263344; /* 버튼 배경 */
+    background: #35244e; /* 시안과 같은 보라색 버튼 배경 */
     color: #edf1f7; /* 버튼 글자색 */
     white-space: nowrap; /* 버튼 글자 한 줄 */
 }
@@ -54,7 +59,7 @@
     padding: 10px 12px; /* 내용 안쪽 여백 */
     border: 1px solid var(--lineColor); /* 읽기 정보 테두리 */
     border-radius: 6px; /* 읽기 정보 모서리 */
-    background: #151b24; /* 읽기 정보 배경 */
+    background: var(--inputBg); /* 공통 보라색 읽기 정보 배경 */
     overflow-wrap: anywhere; /* 긴 이메일 줄바꿈 */
 }
 .profile-extra /* 추가 프로필 설정 */
@@ -76,33 +81,37 @@
 .profile-extra-eyebrow /* 설정 작은 제목 */
 {
     margin: 0 0 6px; /* 제목 위 간격 */
-    color: #65cfc4; /* 청록 보조 색상 */
+    color: var(--accentHover); /* 시안의 보라색 보조 제목 */
     font-size: 10px; /* 작은 영문 크기 */
     font-weight: 700; /* 보조 제목 강조 */
     letter-spacing: .1em; /* 보조 제목 자간 */
 }
 .profile-extra-heading h3 /* 설정 제목 */
 {
-    margin: 0; /* 기본 제목 여백 제거 */
-    font-size: 17px; /* 제목 크기 */
+    margin: 8px 0; /* 첨부 시안의 설정 제목 여백 */
+    font-size: 18px; /* 첨부 시안의 설정 제목 크기 */
 }
 .profile-extra .profile-extra-description /* 조회 조건 안내 */
 {
     margin: 6px 0 0; /* 제목 아래 간격 */
-    color: #a9b8cb; /* 보조 안내 색상 */
+    color: var(--mutedColor); /* 공통 보조 안내 색상 */
     font-size: 12px; /* 안내 글자 크기 */
 }
 .server-dialog .profile-card button /* 프로필 카드의 저장·검색·삭제 버튼 */
 {
     min-height: 38px; /* 터치 가능한 높이 */
     padding: 9px 12px; /* 버튼 안쪽 여백 */
-    border: 1px solid #45415c; /* 버튼 테두리 */
+    border: 1px solid #694b94; /* 첨부 시안의 버튼 테두리 */
     border-radius: 8px; /* 버튼 모서리 */
-    background: #353349; /* 버튼 기본 배경 */
+    background: #35244e; /* 첨부 시안의 버튼 기본 배경 */
     color: white; /* 버튼 글자색 */
     font-size: 12px; /* 버튼 글자 크기 */
     font-weight: 600; /* 버튼 글자 강조 */
     white-space: nowrap; /* 버튼 글자 줄바꿈 방지 */
+}
+.server-dialog .profile-card .profile-action-primary /* 첨부 시안의 주요 저장 동작 */
+{
+    background: linear-gradient(120deg, #7c3aed, #a855f7); /* 보라색 저장 버튼 배경 */
 }
 .profile-card button:hover:not(:disabled) /* 사용 가능한 버튼 강조 */
 {
@@ -135,7 +144,7 @@
 .profile-extra .profile-card-feedback /* 카드별 처리 결과 */
 {
     margin: 10px 0 0; /* 버튼 아래 결과 간격 */
-    color: #a6e7dc; /* 처리 결과 색상 */
+    color: var(--mutedColor); /* 첨부 시안의 처리 결과 색상 */
     font-size: 12px; /* 결과 글자 크기 */
     overflow-wrap: anywhere; /* 긴 오류 줄바꿈 */
 }
@@ -150,16 +159,16 @@
 .profile-extra-cards /* 추가 설정 카드 목록 */
 {
     display: grid; /* 요소 배치 방식 */
-    gap: 12px; /* 요소 간격 */
+    gap: 14px; /* 첨부 시안의 카드 간격 */
     margin-top: 18px; /* 제목과 카드 간격 */
 }
 .profile-card /* 설정별 독립 카드 */
 {
     min-width: 0; /* 긴 내용의 너비 축소 */
     padding: 15px; /* 안쪽 여백 */
-    border: 1px solid var(--lineColor); /* 테두리 */
+    border: 1px solid #49376c; /* 첨부 시안의 카드 테두리 */
     border-radius: 12px; /* 모서리 둥글기 */
-    background: #1c1928; /* 배경색과 무늬 */
+    background: #211d35; /* 첨부 시안의 카드 배경 */
     display: grid; /* 요소 배치 방식 */
     gap: 12px; /* 요소 간격 */
 }
@@ -167,19 +176,19 @@
 {
     display: flex; /* 아이콘과 제목 가로 배치 */
     align-items: center; /* 세로 중앙 정렬 */
-    gap: 10px; /* 아이콘과 제목 간격 */
+    gap: 12px; /* 첨부 시안의 아이콘과 제목 간격 */
     margin-bottom: 14px; /* 입력과 제목 간격 */
 }
 .profile-card-icon /* 카드 기능 아이콘 */
 {
     display: grid; /* 아이콘 가운데 배치 */
     place-items: center; /* 가로 세로 중앙 정렬 */
-    flex: 0 0 36px; /* 아이콘 크기 유지 */
-    width: 36px; /* 아이콘 너비 */
-    height: 36px; /* 아이콘 높이 */
-    border-radius: 9px; /* 아이콘 모서리 */
-    background: #214047; /* 청록 아이콘 배경 */
-    color: #80ded0; /* 아이콘 선 색상 */
+    flex: 0 0 38px; /* 시안의 아이콘 크기 유지 */
+    width: 38px; /* 첨부 시안의 아이콘 너비 */
+    height: 38px; /* 첨부 시안의 아이콘 높이 */
+    border-radius: 10px; /* 첨부 시안의 아이콘 모서리 */
+    background: #35244e; /* 첨부 시안의 보라색 아이콘 배경 */
+    color: var(--accentHover); /* 첨부 시안의 아이콘 선 색상 */
 }
 .profile-card-icon svg /* 설정 카드 아이콘 */
 {
@@ -206,7 +215,7 @@
 {
     display: block; /* 입력 위에 배치 */
     margin: 10px 0 6px; /* 입력 이름 간격 */
-    color: #c5d2e0; /* 입력 이름 색상 */
+    color: #d8c5f5; /* 보라색 계열의 입력 이름 */
     font-size: 12px; /* 입력 이름 크기 */
     font-weight: 600; /* 입력 이름 강조 */
 }
@@ -217,16 +226,16 @@
     min-height: 40px; /* 터치 가능한 높이 */
     margin: 0; /* 기본 입력 여백 제거 */
     padding: 9px 11px; /* 입력 안쪽 여백 */
-    border: 1px solid #526279; /* 입력 경계 */
+    border: 1px solid var(--lineColor); /* 공통 보라색 입력 경계 */
     border-radius: 7px; /* 입력 모서리 */
-    background: #111b29; /* 입력 배경 */
-    color: #edf3fa; /* 입력 글자색 */
+    background: var(--inputBg); /* 공통 보라색 입력 배경 */
+    color: var(--textColor); /* 공통 입력 글자색 */
     font: inherit; /* 본문 글꼴 상속 */
     font-size: 12px; /* 입력 글자 크기 */
 }
 #profile-dialog .profile-card input::placeholder /* 입력 예시 색상 */
 {
-    color: #8090a5; /* 보조 예시 색상 */
+    color: var(--mutedColor); /* 공통 보조 예시 색상 */
 }
 .profile-card-actions /* 카드 하단 동작 */
 {
@@ -247,7 +256,7 @@
 {
     display: flex; /* 요소 배치 방식 */
     align-items: center; /* 교차축 정렬 */
-    gap: 15px; /* 요소 간격 */
+    gap: 16px; /* 첨부 시안의 사진과 입력 간격 */
 }
 .profile-picture-frame /* 프로필 사진 자리 */
 {
@@ -255,12 +264,12 @@
     display: grid; /* 기본 그림 중앙 정렬 */
     place-items: center; /* 가로 세로 중앙 */
     flex: none; /* 화면별 원형 사진 크기 유지 */
-    width: 70px; /* 가로 크기 */
-    height: 70px; /* 세로 크기 */
+    width: 96px; /* 첨부 시안의 사진 너비 */
+    height: 96px; /* 첨부 시안의 사진 높이 */
     overflow: hidden; /* 넘치는 내용 처리 */
-    border: 1px solid var(--lineColor); /* 테두리 */
+    border: 1px solid #49376c; /* 첨부 시안의 사진 테두리 */
     border-radius: 50%; /* 모서리 둥글기 */
-    background: #29213b; /* 배경색과 무늬 */
+    background: #29213f; /* 첨부 시안의 사진 배경 */
     color: var(--accentHover); /* 글자색 */
 }
 .profile-picture-frame svg /* 저장된 사진이 없을 때의 기본 그림 */
@@ -293,7 +302,7 @@
     padding: 6px 8px; /* 선택 버튼 여백 */
     border: 0; /* 기본 테두리 제거 */
     border-radius: 5px; /* 선택 버튼 모서리 */
-    background: #344458; /* 선택 버튼 배경 */
+    background: #35244e; /* 보라색 파일 선택 버튼 배경 */
     color: #edf3fa; /* 선택 버튼 글자색 */
     font: inherit; /* 입력 글꼴 상속 */
 }
@@ -304,9 +313,9 @@
 .profile-extra :is(input, select):disabled /* 조회 전과 처리 중 입력 비활성 */
 {
     opacity: 1; /* 비활성 글자 가독성 유지 */
-    color: #8596aa; /* 비활성 글자색 */
-    background: #263140; /* 비활성 배경색 */
-    border-color: #465468; /* 비활성 경계색 */
+    color: var(--mutedColor); /* 비활성 안내 글자색 */
+    background: #29213f; /* 보라색 계열의 비활성 배경 */
+    border-color: #49376c; /* 보라색 계열의 비활성 경계 */
     cursor: not-allowed; /* 비활성 포인터 */
 }
 .user-icon-button svg /* 계정 동작 그림 */
@@ -319,11 +328,11 @@
     stroke-linecap: round; /* 둥근 선 끝 */
     stroke-linejoin: round; /* 둥근 연결 */
 }
-.profile-extra-status, .profile-card-icon /* 프로필 보조 강조 */
+.profile-extra-status /* 프로필 처리 상태의 보조 강조 */
 {
-    border-color: #655b91; /* 보라색 경계 */
-    background: #38334f; /* 보라색 보조 배경 */
-    color: #dfd8ff; /* 보조 강조 글자 */
+    border-color: #49376c; /* 시안과 같은 보라색 경계 */
+    background: #29213f; /* 카드와 어울리는 보라색 보조 배경 */
+    color: var(--mutedColor); /* 첨부 시안의 보조 안내 글자 */
 }
 .user-panel /* 고정된 사용자 정보 */
 {

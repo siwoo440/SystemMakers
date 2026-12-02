@@ -197,6 +197,7 @@ input[type="checkbox"] /* 선택 상자 크기 */
 {
     display: flex; /* 요소 배치 */
     align-items: center; /* 세로 정렬 */
+    justify-content: center; /* 첨부 시안의 브랜드 중앙 정렬 */
     gap: 10px; /* 요소 간격 */
     margin-bottom: 28px; /* 아래쪽 여백 */
 }
@@ -234,6 +235,7 @@ input[type="checkbox"] /* 선택 상자 크기 */
 .auth-heading /* 제목과 안내 배너 사이 간격 */
 {
     margin-bottom: 24px; /* 아래쪽 여백 */
+    text-align: center; /* 첨부 시안의 제목과 설명 중앙 정렬 */
 }
 .auth-heading h2 /* 인증 창 제목 */
 {
