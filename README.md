@@ -70,7 +70,7 @@ PHP 요청의 진입점, 메시지 저장·조회, 실시간 구독과 관련 �
 
 ## 화면 살펴보기
 
-2026년 12월 2일 기준 화면입니다. 예시 계정으로 실제 로그인·대화·관리 화면을 촬영했습니다. [이미지 ZIP 내려받기](docs/assets/ui/systemmakers-ui-screenshots.zip?raw=true) · [현재 화면 안내](docs/UI-DIRECTION.md)
+2026년 12월 3일 `main`의 `739462f`를 로컬에서 실행해 예시 계정으로 촬영한 화면 20장입니다. [이미지 ZIP 내려받기](docs/assets/ui/systemmakers-ui-screenshots.zip?raw=true) · [현재 화면 안내](docs/UI-DIRECTION.md)
 
 <details>
 <summary>비로그인·로그인·회원가입</summary>
@@ -94,7 +94,7 @@ PHP 요청의 진입점, 메시지 저장·조회, 실시간 구독과 관련 �
 
 - 왼쪽에서 서버와 채널을 선택합니다. 가운데는 채널 대화, 오른쪽은 받은 요청·보낸 요청·친구 목록입니다.
 
-![채널 대화와 친구 목록 화면](docs/assets/ui/current-channel.jpg)
+![일반 채널에서 파일을 저장한 직후의 다운로드 링크와 친구 목록](docs/assets/ui/current-channel.jpg)
 
 - 사람 목록 보기에서 최근 개인 채팅과 읽지 않은 메시지 확인
 
