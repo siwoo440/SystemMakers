@@ -2,13 +2,13 @@
 
 # SystemMakers
 
-SystemMakers는 팀별 채널과 1:1 개인 대화에서 메시지와 파일을 주고받는 웹 채팅입니다. 회원가입 후 서버를 만들거나 초대 링크로 참여할 수 있습니다. 왼쪽 **사람 목록 보기**를 누르면 최근 개인 채팅과 읽지 않은 메시지를 가운데에서 확인할 수 있습니다.
+SystemMakers는 팀별 채널과 1:1 개인 대화에서 메시지와 파일을 주고받는 웹 채팅입니다. 회원가입 후 서버를 만들거나 초대 링크로 참여할 수 있습니다. 운영 사이트에서는 왼쪽 위 사람 아이콘으로 개인 대화를 열고, 왼쪽 아래 톱니에서 서버를 관리합니다.
 
 ---
 
 ## 실행과 접속
 
-아래 공개 테스트 사이트에서 SystemMakers에 접속할 수 있습니다. [SystemMakers 테스트 사이트 열기](https://projectsys.ddns.net/Team006)
+브라우저에서 운영 사이트에 바로 접속할 수 있습니다. [SystemMakers 운영 사이트 열기](https://projectsys.ddns.net/)
 
 | 접속하는 곳 | 화면을 여는 방법 |
 |---|---|
@@ -38,6 +38,8 @@ ZIP 안의 `index.html`을 직접 열면 PHP가 실행되지 않아 로그인과
 ---
 
 ## 기능과 권한
+
+아래 버튼 이름과 조작 방법은 이 저장소의 `main` 기준입니다. [운영 화면 13장](#운영-사이트-화면)
 
 | 기능 | 사용 방법과 권한 |
 |---|---|
@@ -70,109 +72,60 @@ PHP 요청의 진입점, 메시지 저장·조회, 실시간 구독과 관련 �
 
 ## 화면 살펴보기
 
-2026년 12월 3일 `main`의 `739462f`를 로컬에서 실행해 예시 계정으로 촬영한 화면 20장입니다. [이미지 ZIP 내려받기](docs/assets/ui/systemmakers-ui-screenshots.zip?raw=true) · [현재 화면 안내](docs/UI-DIRECTION.md)
+2026년 12월 3일 운영 사이트에서 직접 촬영한 화면 13장입니다. 공개 이미지에서는 회원 이름, 대화 내용, 첨부 파일명을 가렸습니다. [운영 화면 13장 ZIP 내려받기](docs/assets/ui/systemmakers-ui-screenshots.zip?raw=true)
 
-<details>
-<summary>비로그인·로그인·회원가입</summary>
+---
 
-- 비로그인 상태
+### 운영 사이트 화면
 
-![비로그인 메인 화면](docs/assets/ui/current-guest.jpg)
+로그인 후 일반 채널을 열면 왼쪽에는 서버와 채널, 가운데에는 대화와 파일 첨부 클립, 오른쪽에는 친구 목록과 요청 알림 벨이 보입니다.
 
-- 로그인
+![운영 사이트에서 로그인 후 연 일반 채널과 친구 목록](docs/assets/ui/production-channel.jpg)
 
-![로그인 화면](docs/assets/ui/current-login.jpg)
+---
 
-- 회원가입
+### 게스트와 회원 인증
 
-![회원가입 화면](docs/assets/ui/current-register.jpg)
+게스트에게는 로그인 안내가 표시됩니다. 왼쪽 아래 로그인 아이콘을 누르면 이메일·비밀번호 입력 창이 열리고, 같은 창에서 회원가입으로 전환할 수 있습니다.
 
-</details>
+![운영 사이트의 게스트 메인 화면](docs/assets/ui/production-guest.jpg)
 
-<details>
-<summary>채널·개인 대화·친구</summary>
+| 로그인 | 회원가입 |
+|---|---|
+| ![이메일과 비밀번호를 입력하는 로그인 창](docs/assets/ui/production-login.jpg) | ![사용자명·이메일·비밀번호를 입력하는 회원가입 창](docs/assets/ui/production-register.jpg) |
 
-- 왼쪽에서 서버와 채널을 선택합니다. 가운데는 채널 대화, 오른쪽은 받은 요청·보낸 요청·친구 목록입니다.
+---
 
-![일반 채널에서 파일을 저장한 직후의 다운로드 링크와 친구 목록](docs/assets/ui/current-channel.jpg)
+### 친구 요청
 
-- 사람 목록 보기에서 최근 개인 채팅과 읽지 않은 메시지 확인
+친구 패널의 벨을 누르면 받은 요청과 보낸 요청을 확인하고 사용자명으로 친구를 검색할 수 있습니다.
 
-![최근 개인 채팅 검색과 메시지 요약](docs/assets/ui/current-direct-list.jpg)
+![받은 요청·보낸 요청과 친구 추가 검색이 보이는 창](docs/assets/ui/production-friend-requests.jpg)
 
-- 개인 대화와 파일 선택 영역
+---
 
-![개인 대화 화면](docs/assets/ui/current-direct.jpg)
+### 서버와 채널 관리
 
-- 파일 선택과 전송 전 선택 취소
+왼쪽 아래 톱니에서 서버를 만들거나 초대로 참여할 수 있습니다. 채널 만들기는 서버 안의 텍스트 채널 목록에서 엽니다.
 
-![파일 선택 및 취소 화면](docs/assets/ui/current-attachment.jpg)
+| 서버 메뉴 | 서버 만들기 |
+|---|---|
+| ![왼쪽 아래 톱니로 연 서버 메뉴](docs/assets/ui/production-server-menu.jpg) | ![서버 이름을 입력하는 서버 만들기 창](docs/assets/ui/production-server-create.jpg) |
 
-</details>
+| 초대로 서버 참여 | 채널 만들기 |
+|---|---|
+| ![초대 코드로 서버에 참여하는 창](docs/assets/ui/production-server-join.jpg) | ![채널 이름을 입력하는 채널 만들기 창](docs/assets/ui/production-channel-create.jpg) |
 
-<details>
-<summary>서버·초대 관리</summary>
+---
 
-- 왼쪽 하단의 서버 설정 메뉴
+### 모바일 화면
 
-![역할에 따라 표시되는 서버 설정 메뉴](docs/assets/ui/current-server-settings.jpg)
+폭 390px에서 촬영했습니다. 왼쪽 위 메뉴는 서버·채널 목록을, 오른쪽 위 사람 아이콘은 친구 목록을 엽니다.
 
-- 서버 만들기
+| 게스트 기본 화면 | 회원의 일반 채널 |
+|---|---|
+| <img src="docs/assets/ui/production-mobile.jpg" width="245" alt="게스트에게 보이는 모바일 로그인 안내"> | <img src="docs/assets/ui/production-member-mobile.jpg" width="245" alt="회원이 모바일에서 연 일반 채널"> |
 
-![서버 만들기 화면](docs/assets/ui/current-server-create.jpg)
-
-- 초대 코드로 참여
-
-![초대 참여 화면](docs/assets/ui/current-server-join.jpg)
-
-- 초대 관리
-
-![초대 관리 화면](docs/assets/ui/current-invite.jpg)
-
-- 서버 삭제 확인
-
-![서버 삭제 확인 화면](docs/assets/ui/current-server-delete.jpg)
-
-</details>
-
-<details>
-<summary>채널 관리</summary>
-
-- 채널 만들기
-
-![채널 만들기 화면](docs/assets/ui/current-channel-create.jpg)
-
-- 채널 이름 변경
-
-![채널 이름 변경 화면](docs/assets/ui/current-channel-rename.jpg)
-
-- 채널 삭제 확인
-
-![채널 삭제 확인 화면](docs/assets/ui/current-channel-delete.jpg)
-
-</details>
-
-<details>
-<summary>프로필·상태·사진·차단 관리</summary>
-
-- 내 프로필
-
-![내 프로필 화면](docs/assets/ui/current-profile.jpg)
-
-- 사진과 사용자 차단 관리
-
-![프로필 세부 설정 화면](docs/assets/ui/current-profile-settings.jpg)
-
-</details>
-
-
-<details>
-<summary>좁은 화면에서 탐색하기</summary>
-
-모바일에서는 대화가 화면 전체에 표시됩니다. 왼쪽 메뉴는 서버·채널을, 오른쪽 사람 아이콘은 친구 목록을 엽니다.
-
-| 기본 대화 | 왼쪽 서버·채널 목록 | 오른쪽 친구 목록 |
-|---|---|---|
-| <img src="docs/assets/ui/current-mobile.jpg" width="220" alt="390 × 844 크기의 모바일 대화"> | <img src="docs/assets/ui/current-mobile-panels.jpg" width="220" alt="모바일에서 왼쪽 서버와 채널 목록을 펼친 화면"> | <img src="docs/assets/ui/current-mobile-friends.jpg" width="220" alt="모바일에서 오른쪽 친구 목록을 펼친 화면"> |
-
-</details>
+| 게스트의 왼쪽 서버·채널 목록 | 게스트의 오른쪽 친구 목록 |
+|---|---|
+| <img src="docs/assets/ui/production-mobile-panels.jpg" width="245" alt="모바일의 왼쪽 서버와 채널 목록"> | <img src="docs/assets/ui/production-mobile-friends.jpg" width="245" alt="모바일의 오른쪽 친구 목록과 로그인 안내"> |

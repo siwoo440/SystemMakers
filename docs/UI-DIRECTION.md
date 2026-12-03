@@ -1,10 +1,30 @@
 ---
 # SystemMakers 화면 기획서
 
-2026년 12월 3일 `main`의 `739462f`를 로컬에서 실행해 예시 계정으로 촬영한 화면이다. 일반 채널 화면은 1678 × 867, 모바일 화면은 390 × 844 크기로 촬영했다. [전체 화면과 설명](../README.md#화면-살펴보기) · [이미지 ZIP](assets/ui/systemmakers-ui-screenshots.zip)
+2026년 12월 3일 운영 사이트에서 촬영한 화면 13장은 README와 다운로드 파일에서 확인할 수 있다. 이 문서의 로컬 예시는 저장소의 화면 구성과 코드를 설명한다. [운영 화면 갤러리](../README.md#화면-살펴보기) · [운영 화면 13장 ZIP](assets/ui/systemmakers-ui-screenshots.zip)
 
 ---
-## 팀 채팅과 개인 대화
+## 운영 사이트 화면
+
+일반 채널에서 왼쪽 위 사람 아이콘은 개인 대화를, 왼쪽 아래 톱니는 서버 메뉴를 연다. 가운데 입력란의 클립으로 파일을 선택하고, 오른쪽 벨로 친구 요청을 확인한다. 공개 이미지에서는 회원 이름, 대화 내용, 첨부 파일명을 가렸다. [운영 사이트](https://projectsys.ddns.net/)
+
+![운영 사이트에서 로그인 후 연 일반 채널과 오른쪽 친구 목록](assets/ui/production-channel.jpg)
+
+| 사용 흐름 | 촬영한 화면 |
+|---|---|
+| 처음 접속해서 계정 열기 | [게스트 메인](assets/ui/production-guest.jpg) · [로그인](assets/ui/production-login.jpg) · [회원가입](assets/ui/production-register.jpg) |
+| 친구와 연결하기 | [받은 요청·보낸 요청·친구 추가](assets/ui/production-friend-requests.jpg) |
+| 서버에 참여하거나 채널 만들기 | [서버 메뉴](assets/ui/production-server-menu.jpg) · [서버 만들기](assets/ui/production-server-create.jpg) · [초대로 서버 참여](assets/ui/production-server-join.jpg) · [채널 만들기](assets/ui/production-channel-create.jpg) |
+| 모바일 게스트 · 폭 390px | [기본 화면](assets/ui/production-mobile.jpg) · [왼쪽 서버·채널 목록](assets/ui/production-mobile-panels.jpg) · [오른쪽 친구 목록](assets/ui/production-mobile-friends.jpg) |
+| 모바일 회원 · 폭 390px | [로그인 후 일반 채널](assets/ui/production-member-mobile.jpg) |
+
+---
+## 로컬 예시 화면
+
+아래 화면과 코드 설명은 `main`의 `739462f`를 로컬에서 실행한 결과다. 예시 계정으로 일반 채널은 1678 × 867, 모바일은 폭 390px에서 촬영했다.
+
+---
+### 팀 채팅과 개인 대화
 
 ![프로젝트 스튜디오의 일반 채널, 첨부 파일의 다운로드 링크와 친구 두 명](assets/ui/current-channel.jpg)
 
@@ -22,21 +42,21 @@
 개인 대화는 상대방과 둘이서 나누는 대화다. 왼쪽의 개인 대화 목록이나 오른쪽의 친구 이름으로 연다. 개인 대화에서 서버 채널로 돌아가도 각 대화의 기록은 따로 남는다. [개인 대화 화면](assets/ui/current-direct.jpg)
 
 ---
-## 로그인과 프로필
+### 로그인과 프로필
 
 - 게스트는 왼쪽 하단 로그인 아이콘으로 이메일·비밀번호 입력 창을 연다. 회원가입 화면에서는 사용자명·이메일·8~64자 비밀번호를 입력한다. 가입 후 로그인해야 메시지를 쓸 수 있다. [로그인](assets/ui/current-login.jpg) · [회원가입](assets/ui/current-register.jpg)
 - 내 프로필을 열면 이메일과 가입일 옆에 저장된 값이 보인다. 사용자명은 입력란 오른쪽에서 저장한다. 상태 메시지와 사진도 각 저장 버튼으로 반영한다. 저장하기 전에 창을 닫으면 다음에 열 때 마지막으로 저장한 값이 보인다. [내 프로필](assets/ui/current-profile.jpg) · [상태·사진·차단 설정](assets/ui/current-profile-settings.jpg)
 - 서버나 채널을 삭제할 때는 대상과 영향을 확인한 뒤 ‘네’ 또는 ‘아니오’를 선택한다. [서버 삭제 확인](assets/ui/current-server-delete.jpg) · [채널 삭제 확인](assets/ui/current-channel-delete.jpg)
 
 ---
-## 좁은 화면에서 목록 열기
+### 좁은 화면에서 목록 열기
 
 1050px 이하에서는 상단 오른쪽 사람 아이콘으로 친구 목록을 연다. 650px 이하에서는 대화만 먼저 보이고, 상단 왼쪽 메뉴 아이콘으로 서버와 채널을 연다. 왼쪽 패널 안의 **사람 목록 보기**를 누르면 가운데 화면이 개인 채팅 목록으로 바뀐다. 한 번에 목록 하나가 열리며, 바깥을 누르거나 Esc로 닫는다.
 
 <img src="assets/ui/current-mobile.jpg" width="220" alt="모바일 기본 대화 화면"> <img src="assets/ui/current-mobile-panels.jpg" width="220" alt="왼쪽 서버와 채널 목록을 연 화면"> <img src="assets/ui/current-mobile-friends.jpg" width="220" alt="오른쪽 친구 목록을 연 화면">
 
 ---
-## 색상과 조작 기준
+### 색상과 조작 기준
 
 - 공통 색상과 글꼴, 입력 요소, 인증 창의 공통 배치를 수정한다. 채팅은 어두운 바탕과 보라색 강조를 사용한다. [공통 스타일](../frontend/app.css)
 - 서버·채널·친구 목록과 모바일 메뉴, 말풍선과 메시지 입력란을 수정한다. [채팅 스타일](../frontend/chatting.css)
