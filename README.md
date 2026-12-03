@@ -72,7 +72,7 @@ PHP 요청의 진입점, 메시지 저장·조회, 실시간 구독과 관련 �
 
 ## 화면 살펴보기
 
-2026년 12월 3일 운영 사이트에서 직접 촬영한 화면 13장입니다. 공개 이미지에서는 회원 이름, 대화 내용, 첨부 파일명을 가렸습니다. [운영 화면 13장 ZIP 내려받기](docs/assets/ui/systemmakers-ui-screenshots.zip?raw=true)
+2026년 12월 3일 운영 사이트에서 직접 촬영한 화면 13장입니다. [운영 화면 13장 ZIP 내려받기](docs/assets/ui/systemmakers-ui-screenshots.zip?raw=true)
 
 ---
 
